@@ -4,11 +4,11 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Mantenimiento CDS</title>
+<title>OTTO · Mantenimiento CDS</title>
 <meta name="theme-color" content="#10324E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mantenimiento">
+<meta name="apple-mobile-web-app-title" content="OTTO">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
@@ -150,7 +150,7 @@
 </style>
 </head>
 <body>
-<header><div><b>Sistema de Mantenimiento</b><br><small id="quien">Órdenes de Trabajo</small></div><button id="btnSalir" class="sec chico oculto" onclick="salir()">Salir</button></header>
+<header><div><b>OTTO</b> <span style="font-size:13px;opacity:.85">· Mantenimiento CDS</span><br><small id="quien">Órdenes de Trabajo</small></div><button id="btnSalir" class="sec chico oculto" onclick="salir()">Salir</button></header>
 <main id="app"></main>
 <div class="msg" id="msg"></div>
 <div class="carga" id="carga">Guardando…</div>
@@ -240,7 +240,7 @@ function manejarError(e, mal){
 /* ---------- Ingreso ---------- */
 function pantallaIngreso(){
   $('btnSalir').classList.add('oculto'); $('quien').textContent='Mantenimiento';
-  $('app').innerHTML = '<h2>Ingresar</h2><div class="tarjeta">'+
+  $('app').innerHTML = '<h2>Ingresar a OTTO</h2><div class="dato" style="color:var(--gris);margin:-6px 0 10px">Órdenes de Trabajo, Tareas y Operación · Mantenimiento CDS</div><div class="tarjeta">'+
     '<label for="bus">Buscá tu apellido o legajo</label><input id="bus" placeholder="Ej.: Aballay o 438" oninput="pintarUsuarios()" autocomplete="off">'+
     '<label for="usr">Tu nombre</label><select id="usr"><option value="">Cargando…</option></select>'+
     '<label for="clave">Clave</label><input id="clave" type="password" inputmode="numeric" autocomplete="off">'+

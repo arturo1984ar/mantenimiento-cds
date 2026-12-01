@@ -1,7 +1,7 @@
 {
-  "name": "Mantenimiento CDS",
-  "short_name": "Mantenimiento",
-  "description": "Sistema de Mantenimiento de Cuenca del Sur: checklists, OT y pedidos.",
+  "name": "OTTO · Mantenimiento CDS",
+  "short_name": "OTTO",
+  "description": "OTTO: Órdenes de Trabajo, Tareas y Operación. Sistema de Mantenimiento de Cuenca del Sur.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
