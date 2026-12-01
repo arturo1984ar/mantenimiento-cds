@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mantenimiento CDS</title>
+<meta name="theme-color" content="#10324E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mantenimiento">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--azul:#046AB3;--mineral:#10324E;--fondo:#FBFAF7;--gris:#4A5D70;--borde:#C9D1D9;--rojo:#A1261B;--verde:#155C33;--ambar:#7A4A00}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--mineral);font-size:16px}
+  header{background:var(--mineral);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+  header b{font-size:18px}
+  header small{opacity:.85}
+  main{padding:14px 16px 90px;max-width:640px;margin:0 auto}
+  h2{font-size:19px;margin:6px 0 12px}
+  h3{font-size:15px;margin:18px 0 8px;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+  label{display:block;font-size:13px;font-weight:600;color:var(--gris);margin:12px 0 4px}
+  input,select,textarea{width:100%;font:inherit;color:var(--mineral);padding:11px 12px;border:1px solid var(--borde);border-radius:8px;background:#fff}
+  textarea{min-height:84px;resize:vertical}
+  button{font:inherit;font-weight:700;border:none;border-radius:10px;padding:14px;min-height:48px;cursor:pointer;width:100%}
+  .prim{background:var(--azul);color:#fff}
+  .ok{background:var(--verde);color:#fff}
+  .sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+  .chico{width:auto;min-height:40px;padding:8px 12px;font-size:14px}
+  .tarjeta{background:#fff;border:1px solid #E2E6EA;border-radius:12px;padding:14px;margin-bottom:10px}
+  .ot{display:block;text-align:left;background:#fff;border:1px solid #E2E6EA;border-radius:12px;padding:12px 14px;margin-bottom:10px;color:inherit;font-weight:400}
+  .ot .l1{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .ot .l2{font-size:14px;color:var(--gris);margin-top:4px}
+  .chip{white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#EEF1F4}
+  .chip.Abierta{background:#FDF0D5;color:var(--ambar)}
+  .chip.En{background:#E6F0F8;color:var(--azul)}
+  .chip.det{background:var(--rojo);color:#fff}
+  .chip.Pausada,.est.Pausada{background:#EFE7F7;color:#6B3FA0}
+  .est.Pendiente{background:#FDF0D5;color:var(--ambar)} .est.Asignado{background:#E6F0F8;color:var(--azul)} .est.Resuelto{background:#E3F1E8;color:var(--verde)} .est.Rechazado{background:#EEF1F4;color:#7A8794} .est.Inhabilitado{background:#EEF1F4;color:#7A8794} .est.Hecho{background:#E3F1E8;color:var(--verde)}
+  .fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fechas{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  input,select{min-width:0}
+  .item{border:1px solid #E2E6EA;border-radius:10px;padding:10px;margin-bottom:8px;background:#FBFCFD}
+  .item .cab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .quitar{background:none;color:var(--rojo);width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+  .check{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600}
+  .check input{width:24px;height:24px}
+  .msg{position:fixed;left:12px;right:12px;bottom:14px;padding:14px;border-radius:10px;color:#fff;font-weight:600;display:none;z-index:20}
+  .msg.err{background:var(--rojo)} .msg.bien{background:var(--verde)}
+  .carga{position:fixed;inset:0;background:rgba(251,250,247,.75);display:none;align-items:center;justify-content:center;z-index:15;font-weight:700}
+  .acciones{display:grid;gap:10px;margin-top:18px}
+  .vacio{color:var(--gris);text-align:center;padding:24px 0}
+  .dato{font-size:14px;margin:2px 0}
+  .oculto{display:none}
+  .grupo{background:#fff;border:1px solid #E2E6EA;border-radius:12px;margin-bottom:12px;overflow:hidden}
+  .grupo .gcab{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#EEF1F4;font-weight:700}
+  .ci{padding:10px 12px;border-top:1px solid #EEF1F4}
+  .ci .txt{font-size:15px;margin-bottom:8px}
+  .crit{display:inline-block;font-size:11px;font-weight:700;color:var(--rojo);border:1px solid var(--rojo);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:middle}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .seg button{min-height:44px;padding:8px;background:#fff;border:1px solid var(--borde);color:var(--gris);font-size:15px}
+  .seg button.sOK{background:var(--verde);border-color:var(--verde);color:#fff}
+  .seg button.sNO{background:var(--rojo);border-color:var(--rojo);color:#fff}
+  .seg button.sNA{background:#4A5D70;border-color:#4A5D70;color:#fff}
+  .ci input{margin-top:8px}
+  .ci.pend .txt{color:var(--mineral)} .ci.falta{background:#FFF6E5}
+  .res{border-radius:14px;padding:20px 16px;color:#fff;margin:6px 0 14px}
+  .res b{display:block;font-size:22px;margin-bottom:6px}
+  .res.Habilitado{background:var(--verde)} .res.obs{background:#B26A00} .res.No{background:var(--rojo)}
+  .alerta{background:#FBE3E1;color:var(--rojo);border-radius:10px;padding:10px 12px;font-weight:600;margin-top:10px}
+  .progreso{position:sticky;top:68px;z-index:4;background:var(--fondo);padding:6px 0;font-size:13px;font-weight:700;color:var(--gris)}
+  .cl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:9px 0;border-bottom:1px solid #EEF1F4}
+  /* ---- Tablero (PC) ---- */
+  main.ancho{max-width:1240px}
+  button:disabled{opacity:.3;cursor:default}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;border-bottom:1px solid #E2E6EA}
+  .tabs button{width:auto;min-height:40px;padding:8px 14px;background:none;color:var(--gris);border-radius:8px 8px 0 0;font-size:15px}
+  .tabs button.act{color:var(--mineral);box-shadow:inset 0 -3px 0 var(--azul)}
+  .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+  .barra > *{width:auto}
+  .barra label{margin:0 0 4px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid #E2E6EA;border-radius:12px;padding:12px 14px}
+  .kpi .v{font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .kpi .t{font-size:13px;color:var(--gris);margin-top:4px}
+  .kpi.alerta .v{color:var(--rojo)}
+  .kpi.clic{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .kpi.clic:hover,.kpi.clic:focus{border-color:var(--azul);box-shadow:0 2px 10px rgba(16,50,78,.14);outline:none}
+  .kpi .ir{font-size:12px;color:var(--azul);font-weight:600;margin-top:6px}
+  .subtabs{display:flex;gap:6px;margin-bottom:12px}
+  .subtabs button{width:auto;min-height:36px;padding:6px 14px;font-size:14px;background:#EEF1F4;color:var(--gris)}
+  .subtabs button.act{background:var(--mineral);color:#fff}
+  .paneles{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start}
+  .panel{background:#fff;border:1px solid #E2E6EA;border-radius:12px;padding:14px;min-width:0}
+  .panel h4{margin:0 0 10px;font-size:15px}
+  .panel .sub{font-size:12px;color:var(--gris);font-weight:400}
+  .hb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 56px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+  .hb .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hb .tr{height:12px;background:#F1F3F5;border-radius:0 4px 4px 0}
+  .hb .f{height:12px;background:#2a78d6;border-radius:0 4px 4px 0;min-width:2px}
+  .hb .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--mineral)}
+  .apil{display:flex;align-items:flex-end;gap:14px;height:150px;padding:6px 4px 0;border-bottom:1px solid #C9D1D9}
+  .apil .col{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%}
+  .apil .seg:last-child{border-radius:4px 4px 0 0}
+  .ejes{display:flex;gap:14px;padding:4px 4px 0;font-size:12px;color:var(--gris)}
+  .ejes span{flex:1;text-align:center}
+  .leyenda{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--gris);margin:8px 0}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .tabla{width:100%;border-collapse:collapse;font-size:13px}
+  .tabla th{text-align:left;color:var(--gris);font-weight:600;border-bottom:1px solid #E2E6EA;padding:6px 8px;white-space:nowrap;position:sticky;top:0;background:#fff}
+  .tabla td{border-bottom:1px solid #F1F3F5;padding:7px 8px;vertical-align:top}
+  .tabla td.num,.tabla th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tabla tr.clic{cursor:pointer} .tabla tr.clic:hover td{background:#F5F8FB}
+  .scroll{overflow:auto;max-height:70vh;border:1px solid #E2E6EA;border-radius:12px;background:#fff}
+  .est{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:#EEF1F4}
+  .est.Abierta{background:#FDF0D5;color:var(--ambar)} .est.En{background:#E6F0F8;color:var(--azul)}
+  .est.Cerrada{background:#E3F1E8;color:var(--verde)} .est.Anulada{background:#EEF1F4;color:#7A8794;text-decoration:line-through}
+  .est.Fuera,.est.No{background:#FBE3E1;color:var(--rojo)} .est.Operativo{background:#E3F1E8;color:var(--verde)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{font-size:12px;background:#EEF1F4;border-radius:6px;padding:3px 8px}
+  .modal{position:fixed;inset:0;background:rgba(16,50,78,.35);display:flex;align-items:flex-start;justify-content:center;z-index:12;overflow:auto;padding:30px 12px}
+  .modal .caja{background:#fff;border-radius:14px;max-width:720px;width:100%;padding:18px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
+  .etq{width:62mm;border:1px dashed #B0B8C0;padding:3mm;text-align:center;margin:0 auto}
+  .etq .h{background:#10324E;color:#fff;font-size:11px;font-weight:700;padding:4px}
+  .etq #qrbox{display:flex;justify-content:center;margin:8px 0}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #E2E6EA;border-radius:12px;overflow:hidden;background:#fff}
+  .cal .cd{min-height:96px;border-right:1px solid #EEF1F4;border-bottom:1px solid #EEF1F4;padding:6px;font-size:12px;min-width:0}
+  .cal .cd:nth-child(7n){border-right:none}
+  .cal .ch{background:#EEF1F4;font-weight:700;color:var(--gris);text-align:center;padding:6px;font-size:12px}
+  .cal .cd.fuera{background:#FAFBFC;color:#A0AAB4}
+  .cal .cd.hoy{box-shadow:inset 0 0 0 2px var(--azul)}
+  .cal .num{font-weight:700;margin-bottom:4px}
+  .cal.semana .cd{min-height:300px}
+  .ev{display:block;width:100%;text-align:left;font-size:11.5px;font-weight:600;border-radius:6px;padding:3px 6px;margin-bottom:3px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:none;cursor:pointer}
+  .ev.Vencido{background:#FBE3E1;color:var(--rojo)} .ev.Próximo{background:#FDF0D5;color:var(--ambar)} .ev.dia{background:#E6F0F8;color:var(--azul)} .ev.conot{background:#E3F1E8;color:var(--verde)}
+  .ev.mas{background:none;color:var(--gris);font-weight:600}
+  .ev.sinasig{background:#FDF0D5;color:var(--ambar);box-shadow:inset 3px 0 0 var(--ambar)}
+  .est.Vencido{background:#FBE3E1;color:var(--rojo)} .est.Próximo{background:#FDF0D5;color:var(--ambar)} .est.Al{background:#E6F0F8;color:var(--azul)}
+  .est.Sin{background:#EEF1F4;color:#7A8794}
+  .opciones{display:grid;gap:10px}
+  .requerido{color:var(--rojo);font-weight:700}
+  @media print{ body *{visibility:hidden} #imprimir, #imprimir *{visibility:visible} #imprimir{position:absolute;left:0;top:0} }
+</style>
+</head>
+<body>
+<header><div><b>Sistema de Mantenimiento</b><br><small id="quien">Órdenes de Trabajo</small></div><button id="btnSalir" class="sec chico oculto" onclick="salir()">Salir</button></header>
+<main id="app"></main>
+<div class="msg" id="msg"></div>
+<div class="carga" id="carga">Guardando…</div>
+
+<script>
+/* ---------- Puente para la app publicada fuera de Google (GitHub Pages) ----------
+ * Dentro de Google (script.google.com) existe google.script.run y esto no hace nada.
+ * Fuera de Google, reemplaza google.script.run por llamadas directas al servidor, sin usar las cuentas de Google del navegador. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbxJelo8z9bjNHtwZ4wWhoXShZO6impgtAPqtXtd8XQayN7nCHy_9WDQj3m8SO1eJOMT/exec';
+var ES_WEB = (typeof google === 'undefined' || !google.script || !google.script.run);
+if (ES_WEB) {
+  var _runner = function(ok, fail){
+    return new Proxy({}, { get: function(t, nombre){
+      if (nombre === 'withSuccessHandler') return function(f){ return _runner(f, fail); };
+      if (nombre === 'withFailureHandler') return function(f){ return _runner(ok, f); };
+      if (typeof nombre !== 'string') return undefined;
+      return function(){
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API_URL, { method:'POST', credentials:'omit', redirect:'follow',
+          headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: nombre, args: args }) })
+          .then(function(r){ return r.json(); })
+          .then(function(j){ if (j && j.ok) { if (ok) ok(j.data); } else if (fail) fail(new Error((j && j.error) || 'Error del sistema')); })
+          .catch(function(){ if (fail) fail(new Error('Sin conexión con el sistema. Revisá internet y volvé a intentar.')); });
+      };
+    }});
+  };
+  window.google = { script: { run: _runner(null, null), url: { getLocation: function(cb){
+    var p = {}; try { new URLSearchParams(location.search).forEach(function(v,k){ p[k] = v; }); } catch(e){}
+    cb({ parameter: p });
+  } } } };
+}
+var S = { token: null, usuario: null, equipos: [], tecnicos: [], ots: [], ot: null, usuarios: [], checklists: [], cl: null, qr: '' };
+var STAFF = ['Técnico','Supervisor','Administrador'];
+var ABRE = ['Técnico','Administrador'];
+function tecLbl(t){ return t.nombre + (t.disp ? ' · '+t.disp : ''); }
+function esInmueble(e){ return e && (e.tipo==='Inmueble' || /^(Oficina|Baño|Cocina|Taller|Pañol|Predio|Iluminación)/.test(e.codigo)); }
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function aviso(t, tipo){ var m=$('msg'); m.textContent=t; m.className='msg '+(tipo||'bien'); m.style.display='block'; clearTimeout(aviso.t); aviso.t=setTimeout(function(){ m.style.display='none'; }, 4500); }
+function cargando(v){ $('carga').style.display = v ? 'flex' : 'none'; }
+function ahora(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+
+/** Llamada en segundo plano: no bloquea la pantalla ni muestra errores. */
+function llamarSilencioso(fn){
+  var args = Array.prototype.slice.call(arguments,1);
+  return new Promise(function(ok, mal){
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(mal);
+    r[fn].apply(r, args);
+  });
+}
+/* Funciones que solo leen: si el servidor no contesta, se reintentan solas una vez. */
+var LECTURAS = ['ingresar','listarUsuarios','datosIniciales','entrarRecordado','tablero','obtenerOT','listarOTs','novedadesAdmin'];
+function llamar(fn){
+  var args = Array.prototype.slice.call(arguments,1);
+  return new Promise(function(ok, mal){
+    cargando(true);
+    var listo = false, intento = 0, tReintento = null, tCorte = null;
+    var fin = function(){ listo = true; clearTimeout(tReintento); clearTimeout(tCorte); cargando(false); };
+    var enviar = function(){
+      intento++;
+      var r = google.script.run.withSuccessHandler(function(x){ if (listo) return; fin(); ok(x); })
+        .withFailureHandler(function(e){
+          if (listo) return; fin();
+          manejarError(e, mal);
+        });
+      r[fn].apply(r, args);
+    };
+    if (LECTURAS.indexOf(fn) >= 0) tReintento = setTimeout(function(){ if (!listo && intento === 1) enviar(); }, 12000);
+    var lectura = LECTURAS.indexOf(fn) >= 0;
+    tCorte = setTimeout(function(){
+      if (listo) return; fin();
+      aviso(lectura ? 'El sistema no respondió. Volvé a intentar; si sigue igual, recargá la página (F5).'
+                    : 'El sistema tarda en responder. Puede que se haya guardado igual: revisá antes de enviarlo de nuevo. Si sigue así, recargá la página (F5).','err');
+      mal(new Error('SIN_RESPUESTA'));
+    }, lectura ? 30000 : 90000);
+    enviar();
+  });
+}
+function manejarError(e, mal){
+        var t = (e && e.message) || String(e);
+        if (t.indexOf('SESION_VENCIDA') >= 0){ if (llaveRecordada()){ aviso('La sesión se renovó. Repetí lo último que hiciste.','err'); cerrarSesion(true); } else { aviso('La sesión venció. Ingresá de nuevo.','err'); cerrarSesion(); } }
+        else aviso(t.replace(/^Error:\s*/,''),'err');
+        mal(e);
+}
+
+/* ---------- Ingreso ---------- */
+function pantallaIngreso(){
+  $('btnSalir').classList.add('oculto'); $('quien').textContent='Mantenimiento';
+  $('app').innerHTML = '<h2>Ingresar</h2><div class="tarjeta">'+
+    '<label for="bus">Buscá tu apellido o legajo</label><input id="bus" placeholder="Ej.: Aballay o 438" oninput="pintarUsuarios()" autocomplete="off">'+
+    '<label for="usr">Tu nombre</label><select id="usr"><option value="">Cargando…</option></select>'+
+    '<label for="clave">Clave</label><input id="clave" type="password" inputmode="numeric" autocomplete="off">'+
+    '<div class="dato" style="color:var(--gris);margin-top:6px">Operarios: tu DNI sin puntos. Mantenimiento: tu clave de 4 números.</div>'+
+    '<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:normal;cursor:pointer"><input id="recordar" type="checkbox" style="width:auto;margin:0"> Recordarme en esta PC (no pide clave por 30 días)</label>'+
+    '<div class="dato" style="color:var(--gris);font-size:.85em">No lo tildes en una PC o celular compartido. Para que deje de recordarte, tocá "Salir".</div>'+
+    '<div class="acciones"><button class="prim" onclick="ingresar()">Ingresar</button></div></div>';
+  llamar('listarUsuarios').then(function(us){
+    S.usuarios = us; pintarUsuarios();
+    try { var u = localStorage.getItem('cds_usr'); if (u && us.some(function(x){ return x.id===u; })) $('usr').value = u; } catch(e){}
+  });
+}
+function pintarUsuarios(){
+  var q = ($('bus').value||'').toLowerCase().trim(), prev = $('usr').value;
+  var us = S.usuarios.filter(function(u){ return !q || (u.nombre+' '+u.legajo).toLowerCase().indexOf(q) >= 0; });
+  $('usr').innerHTML = '<option value="">'+(us.length ? 'Elegí tu nombre ('+us.length+')' : 'Sin resultados')+'</option>' + us.map(function(u){
+    return '<option value="'+esc(u.id)+'">'+esc(u.nombre)+(u.legajo?' · leg. '+esc(u.legajo):'')+'</option>'; }).join('');
+  if (us.length === 1) $('usr').value = us[0].id; else if (prev) $('usr').value = prev;
+}
+function ingresar(){
+  var id=$('usr').value, cl=$('clave').value;
+  if(!id || !cl){ aviso('Elegí tu nombre y poné la clave.','err'); return; }
+  llamar('ingresar', id, cl).then(function(s){
+    S.token = s.token; S.usuario = s;
+    try { localStorage.setItem('cds_usr', id); } catch(e){}
+    if ($('recordar') && $('recordar').checked) llamarSilencioso('crearRecordar', s.token).then(function(llave){ try { localStorage.setItem('cds_rec', llave); } catch(e){} }).catch(function(){});
+    inicio();
+  });
+}
+function llaveRecordada(){ try { return localStorage.getItem('cds_rec') || ''; } catch(e){ return ''; } }
+/* Al abrir el sistema: si esta PC tiene un usuario recordado, entra directo. */
+function arrancar(){
+  var llave = llaveRecordada();
+  if (!llave){ pantallaIngreso(); return; }
+  $('app').innerHTML = '<div class="tarjeta"><div class="dato">Ingresando…</div></div>';
+  llamarSilencioso('entrarRecordado', llave).then(function(s){
+    if (!s){ try { localStorage.removeItem('cds_rec'); } catch(e){} pantallaIngreso(); return; }
+    S.token = s.token; S.usuario = s; inicio();
+  }).catch(function(){ pantallaIngreso(); });
+}
+function salir(){ var ll=llaveRecordada(); if (ll){ try { localStorage.removeItem('cds_rec'); } catch(e){} llamarSilencioso('olvidarRecordado', ll).catch(function(){}); } cerrarSesion(); }
+function cerrarSesion(reentrar){ S.token=null; S.usuario=null; if (_adm.t){ clearInterval(_adm.t); _adm.t=null; } var b=document.getElementById('novedades'); if (b) b.remove(); if (reentrar) arrancar(); else pantallaIngreso(); }
+
+/* ---------- Inicio ---------- */
+function inicio(){
+  vigilarAdmin();
+  llamar('datosIniciales', S.token).then(function(d){
+    S.equipos=d.equipos; S.tecnicos=d.tecnicos; S.ots=d.ots; S.checklists=d.checklists; S.plantillas=d.plantillas||null; S.medioDia=d.medioDia||[]; S.pedidos=d.pedidos||[];
+    $('btnSalir').classList.remove('oculto');
+    $('quien').textContent = S.usuario.nombre + ' · ' + S.usuario.rol;
+    if (S.qrOT && STAFF.indexOf(S.usuario.rol) >= 0){
+      var n=S.qrOT; S.qrOT='';
+      if (S.usuario.rol==='Administrador'){ T.f={ estado:'todas', tipo:'', q:'', desde:'', hasta:'', campo:'apertura', extra:'' }; T.ots=null; tablero('ot'); setTimeout(function(){ verOT(n); }, 900); }
+      else abrirOT(n);
+    } else if (S.qr){ var q=S.qr; S.qr=''; abrirQR(q); } else listado();
+  });
+}
+function listado(){
+  var staff = STAFF.indexOf(S.usuario.rol) >= 0;
+  $('app').classList.remove('ancho');
+  var html = '<div id="inicioLista" style="display:grid;gap:10px">';
+  if (S.usuario.rol === 'Administrador') html += '<button class="ok" onclick="tablero(\'resumen\')">📊 Tablero general</button>';
+  if (ABRE.indexOf(S.usuario.rol) >= 0) html += '<button class="prim" onclick="nuevaOT()">+ Nueva Orden de Trabajo</button>';
+  if (S.usuario.rol === 'Administrador') html += '<button class="sec" onclick="nuevaTarea()">+ Tarea spot</button>';
+  if (ABRE.indexOf(S.usuario.rol) >= 0){
+    var mdP = (S.medioDia||[]).filter(function(x){ return x.estado!=='Hecho'; }).length;
+    html += '<button class="sec" onclick="nuevoChecklist(\'\',\'arranque\')">🔑 Checklist de arranque</button>'+
+      '<button class="'+(mdP?'prim':'sec')+'" onclick="medioDiaHoy()">☀ Checklist de medio día'+((S.medioDia||[]).length?' ('+mdP+' pendiente'+(mdP===1?'':'s')+' hoy)':'')+'</button>';
+  }
+  html += '<button class="'+(staff?'sec':'prim')+'" onclick="nuevoChecklist(\'\')">✓ Checklist de equipo</button>';
+  html += '<button class="sec" onclick="nuevoPedido(\'\')">🏢 Pedido de mantenimiento (inmuebles)</button>';
+  html += '<button class="sec" onclick="nuevaCarga(\'\')">⛽ Cargar combustible</button>';
+  if (staff) html += '<button class="sec" onclick="preventivos()">🔧 Services preventivos</button><button class="sec" onclick="nuevoConsumo(\'\')">Neumático o consumible</button>';
+  html += '</div>';
+  if ((S.pedidos||[]).length) html += '<h3>Mis pedidos</h3><div class="tarjeta" style="padding:4px 14px">'+S.pedidos.slice(0,5).map(function(p){
+      return '<div class="cl" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(p.numero)+'</b> · '+esc(p.lugar)+'</span><span class="est '+esc(p.estado)+'">'+esc(p.estado)+'</span></div>'+
+        '<div class="dato" style="margin:2px 0 0">'+esc(p.descripcion).slice(0,90)+'</div>'+
+        (p.estado==='Asignado'?'<div class="dato" style="margin:2px 0 0"><b>'+esc(p.asignado)+'</b> · Prioridad '+esc(p.prioridad)+' · Para el '+esc(p.programada)+'</div>':'')+
+        (p.estado==='Rechazado'&&p.respuesta?'<div class="dato" style="margin:2px 0 0">Motivo: '+esc(p.respuesta)+'</div>':'')+'</div>';
+    }).join('')+'</div>';
+  html += '<h3>'+(staff?'Checklists de hoy':'Mis últimos checklists')+' ('+S.checklists.length+')</h3><div class="tarjeta" style="padding:4px 14px">'+
+    (S.checklists.length ? S.checklists.map(function(c){
+      var col = c.resultado==='Habilitado' ? 'var(--verde)' : (c.resultado==='No habilitado' ? 'var(--rojo)' : '#B26A00');
+      return '<div class="cl"><span><b>'+esc(c.codigo)+'</b> · '+esc(staff?c.operador:c.fecha)+(c.ot?' · '+esc(c.ot):'')+'</span><span style="color:'+col+';font-weight:700;white-space:nowrap">'+esc(c.resultado)+'</span></div>';
+    }).join('') : '<div class="vacio" style="padding:12px">Todavía no hay checklists.</div>')+'</div>';
+  if (staff){
+    html += '<h3>OT abiertas y en curso ('+S.ots.length+')</h3>';
+    html += '<input id="buscar" placeholder="Buscar por equipo o número" oninput="filtrar()">';
+    html += '<div id="lista" style="margin-top:10px"></div>';
+  }
+  $('app').innerHTML = html;
+  if (staff) filtrar();
+  avisoOTs();
+  vigilarOTs();
+}
+
+/* Aviso en la app al mecánico: OT que le asignaron y todavía no vio. */
+function avisoOTs(){
+  var nov = (S.ots||[]).filter(function(o){ return o.nueva; });
+  if (!nov.length || $('modal')) { avisoPedidos(); return; }
+  try { if (navigator.vibrate) navigator.vibrate([200,100,200]); } catch(e){}
+  modal('<h2 style="margin:0 0 8px">🔧 Te asignaron '+(nov.length>1?nov.length+' OT':'una OT')+'</h2>'+nov.map(function(o){
+      return '<div class="cl" style="display:block;cursor:pointer" onclick="vistoOTs(\''+esc(o.numero)+'\')"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(o.numero)+'</b> · '+esc(o.equipo||o.codigo)+'</span><span class="chip">'+esc(o.prioridad)+'</span></div>'+
+        '<div class="dato" style="margin:4px 0 0">'+esc(o.tipo)+' · '+esc(o.descripcion).slice(0,110)+'</div></div>';
+    }).join('')+'<div class="acciones"><button class="prim" onclick="vistoOTs()">Entendido</button></div>');
+}
+function vistoOTs(abrir){
+  var nums = (S.ots||[]).filter(function(o){ return o.nueva; }).map(function(o){ o.nueva=false; return o.numero; });
+  cerrarModal();
+  if (nums.length) llamarSilencioso('marcarOTsVistas', S.token, nums).catch(function(){});
+  if (abrir) abrirOT(abrir); else avisoPedidos();
+}
+/* Mientras la app está abierta en el inicio, cada 3 minutos se fija si le asignaron algo nuevo. */
+var _vig = null;
+function vigilarOTs(){
+  if (_vig || !S.usuario || ['Técnico','Supervisor'].indexOf(S.usuario.rol) < 0) return;
+  _vig = setInterval(function(){
+    if (!$('bus') || $('modal') || document.hidden) return;
+    llamarSilencioso('listarOTs', S.token).then(function(ots){
+      var hay = ots.some(function(o){ return o.nueva; }); S.ots = ots;
+      if (hay && $('bus') && !$('modal')) listado();
+    }).catch(function(){});
+  }, 180000);
+}
+
+/* Botón para avisar por WhatsApp desde el WhatsApp de quien asigna (no usa ningún servicio externo). */
+function waTexto(n, quien, extra){
+  var o = (T.ots||[]).filter(function(x){ return x.numero===n; })[0] || (S.ots||[]).filter(function(x){ return x.numero===n; })[0] || {};
+  return 'Mantenimiento CDS: '+(quien?quien+', te':'Te')+' asignaron la '+n+(o.equipo?' · '+o.equipo:'')+(o.prioridad?' (prioridad '+o.prioridad+')':'')+'.'+(extra?' '+extra:'')+
+    ' Abrila: '+URL_APP+'?ot='+encodeURIComponent(n);
+}
+function ofrecerWA(texto, luego){ ofrecerWAvarios([{label:'📲 Avisar por WhatsApp', texto:texto}], luego); }
+/* Varios avisos posibles (por ejemplo al mecánico y a quien hizo el pedido). Cada botón abre WhatsApp con su mensaje. */
+function ofrecerWAvarios(lista, luego){
+  _waLista = lista; _waLuego = luego;
+  modal('<h2 style="margin:0 0 8px">✅ Listo</h2><p class="dato">¿Avisás por WhatsApp? Se abre tu WhatsApp con el mensaje escrito: elegís a la persona o al grupo y lo mandás.</p>'+
+    '<div class="acciones">'+lista.map(function(x,i){ return '<button class="prim" id="wab'+i+'" onclick="abrirWA('+i+')">'+esc(x.label)+'</button>'; }).join('')+
+    '<button class="sec" onclick="cerrarModal();_waLuego&&_waLuego()">'+(lista.length>1?'Listo':'No, gracias')+'</button></div>');
+}
+var _waLista = [], _waLuego = null;
+function abrirWA(i){
+  i = i||0; window.open('https://wa.me/?text='+encodeURIComponent(_waLista[i].texto), '_blank');
+  if (_waLista.length <= 1){ cerrarModal(); if (_waLuego) _waLuego(); return; }
+  var b = $('wab'+i); if (b){ b.className='sec'; b.textContent='✓ '+_waLista[i].label.replace('📲 ',''); }
+}
+function txtSolicitante(nombre, cuerpo){
+  return 'Mantenimiento CDS: Hola '+String(nombre||'').trim()+'. '+cuerpo+' Podés seguirlo en la app, en "Mis pedidos": '+URL_APP;
+}
+
+/* Aviso en la app al que hizo un pedido: asignado, resuelto o rechazado. Se muestra una vez por novedad. */
+function avisoPedidos(){
+  var nov = (S.pedidos||[]).filter(function(p){ return p.novedad; });
+  if (!nov.length || $('modal')) return;
+  var txt = { Asignado:'fue asignado', Resuelto:'quedó resuelto', Rechazado:'no se va a hacer' };
+  modal('<h2 style="margin:0 0 8px">🔔 Novedades de tus pedidos</h2>'+nov.map(function(p){
+      return '<div class="cl" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(p.numero)+'</b> · '+esc(p.lugar)+'</span><span class="est '+esc(p.estado)+'">'+esc(p.estado)+'</span></div>'+
+        '<div class="dato" style="margin:4px 0 0">Tu pedido '+(txt[p.estado]||'cambió')+'.'+
+        (p.estado==='Asignado'?' Lo resuelve <b>'+esc(p.asignado)+'</b>, prioridad '+esc(p.prioridad)+', para el '+esc(p.programada)+'.':'')+
+        (p.estado==='Rechazado'&&p.respuesta?' Motivo: '+esc(p.respuesta):'')+
+        (p.estado==='Asignado'&&p.respuesta?' Nota: '+esc(p.respuesta):'')+'</div>'+
+        '<div class="dato" style="margin:2px 0 0;color:var(--gris)">'+esc(p.descripcion).slice(0,90)+'</div></div>';
+    }).join('')+'<div class="acciones"><button class="prim" onclick="vistoPedidos()">Entendido</button></div>');
+}
+function vistoPedidos(){
+  var nums = (S.pedidos||[]).filter(function(p){ return p.novedad; }).map(function(p){ p.novedad=false; return p.numero; });
+  cerrarModal();
+  if (nums.length) llamarSilencioso('marcarPedidosVistos', S.token, nums).catch(function(){});
+}
+function refrescar(){
+  listado();
+  llamarSilencioso('datosIniciales', S.token).then(function(d){
+    S.equipos=d.equipos; S.ots=d.ots; S.checklists=d.checklists; if (d.plantillas) S.plantillas=d.plantillas; S.medioDia=d.medioDia||[]; S.pedidos=d.pedidos||[];
+    if ($('inicioLista')) listado();
+  }).catch(function(){});
+}
+function filtrar(){
+  var q = ($('buscar') ? $('buscar').value : '').toLowerCase();
+  var ots = S.ots.filter(function(o){ return !q || (o.numero+' '+o.equipo+' '+o.codigo).toLowerCase().indexOf(q) >= 0; });
+  $('lista').innerHTML = ots.length ? ots.map(function(o){
+    return '<button class="ot" onclick="abrirOT(\''+esc(o.numero)+'\')"><div class="l1"><span>'+esc(o.numero)+' · '+esc(o.equipo)+'</span>'+
+      '<span class="chip '+esc(o.estado.split(' ')[0])+'">'+esc(o.estado)+'</span></div>'+
+      '<div class="l2">'+esc(o.tipo)+(o.prioridad?' · '+esc(o.prioridad):'')+' · '+esc(o.fecha)+(o.detenido==='Sí'?' · <span class="chip det">Equipo detenido</span>':'')+'</div>'+
+      (o.asignado?'<div class="l2"><b>Asignada a '+esc(o.asignado)+'</b></div>':'')+
+      '<div class="l2">'+esc(o.descripcion).slice(0,120)+'</div></button>';
+  }).join('') : '<div class="vacio">No hay OT abiertas.</div>';
+}
+
+/* ---------- Nueva OT ---------- */
+function opcionesEquipos(sel){
+  var grupos = {};
+  S.equipos.forEach(function(e){ (grupos[e.tipo||'Otros'] = grupos[e.tipo||'Otros'] || []).push(e); });
+  return '<option value="">Elegí el equipo o inmueble</option>' + Object.keys(grupos).sort().map(function(g){
+    return '<optgroup label="'+esc(g)+'">' + grupos[g].map(function(e){
+      return '<option value="'+esc(e.codigo)+'"'+(e.codigo===sel?' selected':'')+'>'+esc(e.codigo)+' · '+esc(e.nombre)+'</option>';
+    }).join('') + '</optgroup>';
+  }).join('');
+}
+function sel(id, ops){ return '<select id="'+id+'">'+ops.map(function(o){ return '<option>'+esc(o)+'</option>'; }).join('')+'</select>'; }
+
+function abrirQR(q){
+  var norm = function(s){ return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' '); };
+  var e = S.equipos.filter(function(x){ return norm(x.codigo)===norm(q); })[0], staff = STAFF.indexOf(S.usuario.rol) >= 0;
+  if (!e){ listado(); aviso('El código '+q+' no está cargado en el sistema.','err'); return; }
+  S.qrEq = e.codigo;
+  var comb = cargaCombustible(e);
+  if (esInmueble(e) && S.usuario.rol !== 'Administrador'){ nuevoPedido(e.codigo); return; }
+  var mant = ABRE.indexOf(S.usuario.rol) >= 0 && !esInmueble(e);
+  if (staff && (e.checklist || comb || mant)){
+    $('app').innerHTML = '<h2>'+esc(e.codigo)+' · '+esc(e.nombre)+'</h2><div class="opciones">'+
+      (e.checklist?'<button class="prim" onclick="nuevoChecklist(S.qrEq)">✓ Checklist</button>':'')+
+      (mant?'<button class="sec" onclick="nuevoChecklist(S.qrEq,\'arranque\')">🔑 Checklist de arranque</button><button class="sec" onclick="nuevoChecklist(S.qrEq,\'mediodia\')">☀ Checklist de medio día</button>':'')+
+      (comb?'<button class="'+(e.checklist?'sec':'prim')+'" onclick="nuevaCarga(S.qrEq)">⛽ Cargar combustible</button>':'')+
+      (ABRE.indexOf(S.usuario.rol)>=0?'<button class="sec" onclick="nuevaOT(S.qrEq)">+ Nueva Orden de Trabajo</button>':'')+
+      '<button class="sec" onclick="nuevoConsumo(S.qrEq)">Neumático o consumible</button>'+
+      '<button class="sec" onclick="listado()">Ir al inicio</button></div>';
+  } else if (e.checklist && comb){
+    $('app').innerHTML = '<h2>'+esc(e.codigo)+' · '+esc(e.nombre)+'</h2><div class="opciones">'+
+      '<button class="prim" onclick="nuevoChecklist(S.qrEq)">✓ Hacer el checklist</button>'+
+      '<button class="sec" onclick="nuevaCarga(S.qrEq)">⛽ Cargar combustible</button>'+
+      '<button class="sec" onclick="listado()">Ir al inicio</button></div>';
+  } else if (e.checklist) nuevoChecklist(e.codigo);
+  else if (ABRE.indexOf(S.usuario.rol) >= 0) nuevaOT(e.codigo);
+  else { listado(); aviso(e.nombre+' no tiene checklist. Si hay un problema, avisá a Mantenimiento.','err'); }
+}
+function nuevaOT(codSel){
+  $('app').innerHTML = '<h2>Nueva Orden de Trabajo</h2><div class="tarjeta">'+
+    '<label for="eq">Equipo o inmueble</label><select id="eq">'+opcionesEquipos(codSel||'')+'</select>'+
+    '<div class="fila"><div><label for="tipo">Tipo</label>'+sel('tipo',['Correctivo','Preventivo','Urgencia','Mejora','Inspección'])+'</div>'+
+    '<div><label for="prio">Prioridad</label>'+sel('prio',['Media','Alta','Baja'])+'</div></div>'+
+    '<label for="origen">Origen</label>'+sel('origen',['Pedido del operador','Plan preventivo','Detectado por Mantenimiento','Checklist','Otro'])+
+    '<label for="desc">Falla o trabajo a realizar</label><textarea id="desc"></textarea>'+
+    '<label for="fap">Fecha y hora de apertura</label><input id="fap" type="datetime-local" value="'+ahora()+'">'+
+    '<label for="lec">Lectura del equipo (horas o km)</label><input id="lec" inputmode="decimal">'+
+    '<label class="check"><input type="checkbox" id="det" onchange="$(\'bloqDet\').classList.toggle(\'oculto\',!this.checked)"> El equipo está detenido</label>'+
+    '<div id="bloqDet" class="oculto"><label for="ipar">Detenido desde</label><input id="ipar" type="datetime-local" value="'+ahora()+'"></div>'+
+    '<label for="foto">Foto (opcional)</label><input id="foto" type="file" accept="image/*" capture="environment">'+
+    '<div class="acciones"><button class="prim" onclick="guardarNueva()">Abrir OT</button><button class="sec" onclick="listado()">Cancelar</button></div></div>';
+}
+function guardarNueva(){
+  leerFoto('foto').then(function(foto){
+    var d = { codigo:$('eq').value, tipo:$('tipo').value, prioridad:$('prio').value, origen:$('origen').value,
+      descripcion:$('desc').value, fechaApertura:$('fap').value, lectura:$('lec').value,
+      detenido:$('det').checked, inicioParada:$('ipar').value, foto:foto };
+    return llamar('crearOT', S.token, d);
+  }).then(function(n){ aviso('Se abrió la '+n+'.'); return llamar('listarOTs', S.token); })
+    .then(function(ots){ S.ots=ots; listado(); }).catch(function(){});
+}
+
+/* ---------- Detalle / cierre ---------- */
+function abrirOT(n){
+  $('app').classList.remove('ancho');
+  var nv = (S.ots||[]).filter(function(o){ return o.numero===n && o.nueva; });
+  if (nv.length){ nv[0].nueva=false; llamarSilencioso('marcarOTsVistas', S.token, [n]).catch(function(){}); }
+  llamar('obtenerOT', S.token, n).then(function(o){ S.ot=o; if(!o.tecnicos.length) o.tecnicos=[]; if (o.tipo==='Tarea excepcional') formTarea(); else detalle(); });
+}
+function detalle(){
+  var o = S.ot, cierra = S.usuario.rol === 'Administrador', termina = ['Técnico','Supervisor'].indexOf(S.usuario.rol) >= 0;
+  var esp = (o.esperas||[]).filter(function(e){ return e.abierta; })[0];
+  var html = '<h2>'+esc(o.numero)+' · '+esc(o.equipo)+'</h2>'+
+    (o.estado==='Pausada'&&esp?'<div class="alerta" style="background:#FDECEA;color:#B42318;border-color:#B42318"><b>⏸ PAUSADA: esperando repuesto.</b> '+esc(esp.repuesto)+' · '+esc(esp.donde)+
+      (esp.estimada?' · llegada estimada '+esc(esp.estimada):'')+'. El equipo está no habilitado. Lleva '+fmtH(esp.horas)+' de espera.'+
+      '<div style="margin-top:8px"><button class="ok" onclick="llegoRepuesto()">✅ Llegó el repuesto: reanudar OT</button></div></div>':'')+
+    (o.estado==='Pausada'&&!esp?'<div class="alerta" style="background:#EFE7F7;color:#6B3FA0;border-color:#6B3FA0">OT PAUSADA por la jefatura. Retomala cuando te avisen: al guardar avance vuelve a En curso. Cargá un nuevo inicio, sin repetir horas.</div>':'')+
+    '<div class="tarjeta"><div class="dato"><b>'+esc(o.tipo)+'</b>'+(o.prioridad?' · Prioridad '+esc(o.prioridad):'')+' · '+esc(o.estado)+'</div>'+
+    '<div class="dato">Abrió '+esc(o.abrio)+' el '+esc(o.fecha)+(o.asignado?' · <b>Asignada a '+esc(o.asignado)+'</b>':'')+'</div>'+
+    '<div class="dato" style="margin-top:8px;white-space:pre-wrap">'+esc(o.descripcion)+'</div>'+
+    (o.foto?'<div class="dato" style="margin-top:8px">'+linkFoto(o.foto,'📷 Ver foto de apertura')+'</div>':'')+
+    (o.fotoCierre?'<div class="dato" style="margin-top:4px">'+linkFoto(o.fotoCierre,'📷 Ver foto del trabajo terminado')+'</div>':'')+
+    (o.idServicio?'<div class="dato" style="margin-top:8px;color:var(--azul)"><b>Service del plan preventivo.</b> Los repuestos del kit ya están cargados: corregí las cantidades y los códigos de NetSuite según lo que usaste. Cuando Nicolás o Gustavo cierran la OT, el service queda registrado.</div>':'')+'</div>'+
+
+    ((o.estado==='Abierta'||o.estado==='En curso')?'<button class="sec" style="width:100%;margin:6px 0 2px" onclick="formRepuesto()">📦 Pedido de repuesto: pausar OT</button>':'')+
+    htmlEsperas(o.esperas)+
+    '<h3>Personas que intervienen</h3><div id="tecs"></div>'+
+    '<button class="sec chico" onclick="agregarTec()">+ Agregar persona</button>'+
+
+    '<h3>Repuestos y consumibles</h3><div id="reps"></div>'+
+    '<button class="sec chico" onclick="agregarRep()">+ Agregar repuesto</button>'+
+
+    '<h3>Cierre</h3><div class="tarjeta">'+
+    '<label for="causa">Causa</label>'+sel('causa',['','Desgaste normal','Falta de mantenimiento','Mal uso / operación','Rotura accidental','Falla de componente','Falla eléctrica','Otra'])+
+    '<label for="trab">Trabajo realizado</label><textarea id="trab">'+esc(o.trabajo)+'</textarea>'+
+    '<label for="lec2">Lectura del equipo (horas o km)</label><input id="lec2" inputmode="decimal" value="'+esc(o.lectura)+'">'+
+    '<label class="check"><input type="checkbox" id="det2" '+(o.detenido?'checked':'')+' onchange="$(\'bloqDet2\').classList.toggle(\'oculto\',!this.checked)"> El equipo estuvo detenido</label>'+
+    '<div id="bloqDet2" class="'+(o.detenido?'':'oculto')+'"><div class="fechas"><div><label for="ip2">Desde</label><input id="ip2" type="datetime-local" value="'+esc(o.inicioParada)+'"></div>'+
+    '<div><label for="fp2">Hasta</label><input id="fp2" type="datetime-local" value="'+esc(o.finParada)+'"></div></div></div>'+
+    '<label for="obs">Observaciones</label><textarea id="obs">'+esc(o.observaciones)+'</textarea>'+
+    '<label for="foto2">Foto del trabajo terminado (opcional)</label><input id="foto2" type="file" accept="image/*" capture="environment">'+
+    '</div><div class="acciones"><button class="prim" onclick="guardar(false)">Guardar avance</button>'+
+    (cierra?'<button class="ok" onclick="guardar(true)">Cerrar OT</button>':'')+
+    (termina?'<button class="ok" onclick="guardar(\'listo\')">Terminé: enviar a cierre</button>':'')+
+    '<button class="sec" onclick="volver()">Volver</button></div>'+
+    (termina?'<p class="dato" style="margin-top:8px">Cuando termines, completá todo y tocá <b>Terminé: enviar a cierre</b>. Nicolás o Gustavo la revisan y la cierran.</p>':'');
+  $('app').innerHTML = html;
+  $('causa').value = o.causa || '';
+  pintarTecs(); pintarReps();
+}
+function volver(){
+  listado();
+  llamarSilencioso('listarOTs', S.token).then(function(ots){ S.ots=ots; if ($('inicioLista')) listado(); }).catch(function(){});
+}
+
+function leerTecs(){ S.ot.tecnicos = S.ot.tecnicos.map(function(t,i){ return { id:$('tid'+i).value, nombre:$('tid'+i).selectedOptions[0] ? $('tid'+i).selectedOptions[0].text : '', inicio:$('tin'+i).value, fin:$('tfi'+i).value }; }); }
+function leerReps(){ S.ot.repuestos = S.ot.repuestos.map(function(r,i){ return { codigo:$('rco'+i).value, descripcion:$('rde'+i).value, cantidad:$('rca'+i).value, unidad:$('run'+i).value, categoria:$('rct'+i).value }; }); }
+var UNIDADES = ['Unidad','Litro','Kg','Metro','Juego','Par'];
+var CATEGORIAS = ['Repuesto','Filtro','Lubricante','Neumático','Consumible','Otro'];
+function pintarTecs(){
+  $('tecs').innerHTML = S.ot.tecnicos.map(function(t,i){
+    var ops = '<option value="">Elegí</option>' + S.tecnicos.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.id?' selected':'')+'>'+esc(tecLbl(x))+'</option>'; }).join('');
+    return '<div class="item"><div class="cab"><select id="tid'+i+'">'+ops+'</select><button class="quitar" onclick="quitarTec('+i+')">Quitar</button></div>'+
+      '<div class="fechas"><div><label for="tin'+i+'">Inicio</label><input id="tin'+i+'" type="datetime-local" value="'+esc(t.inicio)+'"></div>'+
+      '<div><label for="tfi'+i+'">Fin</label><input id="tfi'+i+'" type="datetime-local" value="'+esc(t.fin)+'"></div></div></div>';
+  }).join('') || '<div class="vacio" style="padding:8px">Sin personas cargadas.</div>';
+}
+function agregarTec(){
+  leerTecs();
+  var yo = S.tecnicos.some(function(x){ return x.id===S.usuario.id; }) && !S.ot.tecnicos.some(function(x){ return x.id===S.usuario.id; });
+  S.ot.tecnicos.push({ id: yo ? S.usuario.id : '', nombre:'', inicio: ahora(), fin:'' });
+  pintarTecs();
+}
+function quitarTec(i){ leerTecs(); S.ot.tecnicos.splice(i,1); pintarTecs(); }
+function pintarReps(){
+  $('reps').innerHTML = S.ot.repuestos.map(function(r,i){
+    return '<div class="item"><div class="cab"><input id="rde'+i+'" placeholder="Descripción" value="'+esc(r.descripcion)+'"><button class="quitar" onclick="quitarRep('+i+')">Quitar</button></div>'+
+      '<div class="fila" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr)"><div><label for="rco'+i+'">Código NetSuite</label><input id="rco'+i+'" value="'+esc(r.codigo)+'"></div>'+
+      '<div><label for="rca'+i+'">Cantidad</label><input id="rca'+i+'" inputmode="decimal" value="'+esc(r.cantidad)+'"></div>'+
+      '<div><label for="run'+i+'">Unidad</label><select id="run'+i+'">'+UNIDADES.map(function(u){ return '<option'+(u===r.unidad?' selected':'')+'>'+u+'</option>'; }).join('')+'</select></div></div>'+
+      '<label for="rct'+i+'">Categoría</label><select id="rct'+i+'">'+CATEGORIAS.map(function(u){ return '<option'+(u===(r.categoria||'Repuesto')?' selected':'')+'>'+u+'</option>'; }).join('')+'</select></div>';
+  }).join('') || '<div class="vacio" style="padding:8px">Sin repuestos cargados.</div>';
+}
+function agregarRep(){ leerReps(); S.ot.repuestos.push({codigo:'',descripcion:'',cantidad:'',unidad:'Unidad',categoria:'Repuesto'}); pintarReps(); }
+function quitarRep(i){ leerReps(); S.ot.repuestos.splice(i,1); pintarReps(); }
+
+function guardar(cerrar){
+  leerTecs(); leerReps();
+  if (cerrar === true && !confirmarCierre()) return;
+  leerFoto('foto2').then(function(foto){
+    var d = { numero:S.ot.numero, tecnicos:S.ot.tecnicos, repuestos:S.ot.repuestos, causa:$('causa').value,
+      trabajo:$('trab').value, lectura:$('lec2').value, detenido:$('det2').checked,
+      inicioParada:$('ip2').value, finParada:$('fp2').value, observaciones:$('obs').value, foto:foto };
+    return llamar('guardarOT', S.token, d, cerrar);
+  }).then(function(t){
+    aviso(t);
+    if (cerrar) volver(); else abrirOT(S.ot.numero);
+  }).catch(function(){});
+}
+function confirmarCierre(){
+  // Confirmación en pantalla sin cuadros de diálogo del navegador
+  if (guardar.ok === S.ot.numero){ guardar.ok = null; return true; }
+  guardar.ok = S.ot.numero;
+  aviso('Tocá "Cerrar OT" otra vez para confirmar el cierre.');
+  setTimeout(function(){ guardar.ok = null; }, 6000);
+  return false;
+}
+
+
+/* ---------- Tarea excepcional ---------- */
+function nuevaTarea(){
+  var yo = (S.tecnicos||[]).some(function(t){ return t.nombre===S.usuario.nombre; }) ? S.usuario.nombre : '';
+  S.ot = { numero:'', codigo:'', lugar:'', solicito:'', descripcion:'', trabajo:'', inicioTrabajo:ahora(), finTrabajo:'', personas:'1', observaciones:'', repuestos:[], estado:'', asignado:yo, asignadoAntes:'' };
+  formTarea();
+}
+function formTarea(){
+  var o = S.ot, cierra = ['Técnico','Supervisor','Administrador'].indexOf(S.usuario.rol) >= 0;
+  var cambiaAsig = !o.numero || S.usuario.rol === 'Administrador';
+  S.ot.asignadoAntes = o.asignadoAntes != null ? o.asignadoAntes : (o.asignado||'');
+  var opsAsig = '<option value="">Sin asignar</option>'+(S.tecnicos||[]).map(function(t){ return '<option value="'+esc(t.nombre)+'"'+(t.nombre===o.asignado?' selected':'')+'>'+esc(tecLbl(t))+'</option>'; }).join('');
+  $('app').innerHTML = '<h2>'+(o.numero ? esc(o.numero)+' · Tarea spot' : 'Tarea spot')+'</h2>'+
+    '<div class="tarjeta">'+
+    (cambiaAsig ? '<label for="tasig">¿A quién se la asignamos?</label><select id="tasig">'+opsAsig+'</select>'
+                : '<div class="dato">Asignada a <b>'+esc(o.asignado||'nadie todavía')+'</b></div>')+
+    '<label for="tsol">¿Quién lo pidió?</label><input id="tsol" value="'+esc(o.solicito)+'" placeholder="Nombre y sector">'+
+    '<label for="tlug">Lugar / sector</label><input id="tlug" value="'+esc(o.lugar)+'" placeholder="Ej.: oficina de administración, portón de ingreso">'+
+    '<label for="teq">Equipo o inmueble (si corresponde)</label><select id="teq"><option value="">Ninguno (otro lugar)</option>'+opcionesEquipos(o.codigo).replace('<option value="">Elegí el equipo o inmueble</option>','')+'</select>'+
+    '<label for="tdes">¿Qué se pidió?</label><textarea id="tdes" placeholder="Ej.: cambio de cerradura de la puerta de depósito">'+esc(o.descripcion)+'</textarea>'+
+    '<label for="ttra">¿Qué se hizo?</label><textarea id="ttra">'+esc(o.trabajo)+'</textarea>'+
+    '<div class="fechas"><div><label for="tini">Día y hora de inicio</label><input id="tini" type="datetime-local" value="'+esc(o.inicioTrabajo)+'"></div>'+
+    '<div><label for="tfin">Día y hora de finalización</label><input id="tfin" type="datetime-local" value="'+esc(o.finTrabajo)+'"></div></div>'+
+    '<label for="tper">Cantidad de personas que intervinieron</label><input id="tper" type="number" min="1" inputmode="numeric" value="'+esc(o.personas||'1')+'" oninput="calcHHspot()">'+
+    '<label for="thp">Horas trabajadas por persona <span style="font-weight:normal">(solo si no fue de corrido, por ejemplo si pasó la noche)</span></label><input id="thp" inputmode="decimal" placeholder="Ej.: 3,5" oninput="calcHHspot()">'+
+    '<div id="thhcalc" class="dato" style="margin-top:6px;color:var(--azul)"></div>'+
+    '</div>'+
+    '<h3>Materiales y repuestos</h3><div id="reps"></div>'+
+    '<button class="sec chico" onclick="agregarRep()">+ Agregar material</button>'+
+    '<div class="tarjeta" style="margin-top:14px"><label for="tobs">Observaciones</label><textarea id="tobs">'+esc(o.observaciones)+'</textarea>'+
+    '<label for="tfoto">Foto (opcional)</label><input id="tfoto" type="file" accept="image/*" capture="environment"></div>'+
+    '<div class="acciones"><button class="prim" onclick="guardarTareaUI(false)">Guardar (sigue en curso)</button>'+
+    (cierra?'<button class="ok" onclick="guardarTareaUI(true)">Guardar y cerrar</button>':'')+
+    '<button class="sec" onclick="volver()">Volver</button></div>';
+  pintarReps();
+  $('tini').addEventListener('input', calcHHspot); $('tfin').addEventListener('input', calcHHspot);
+  // Si las horas guardadas no salen del cálculo de corrido, es porque se cargaron horas por persona
+  var pers = parseInt(o.personas,10) || 1, hhG = Number(String(o.hh||'').replace(',','.'));
+  if (hhG > 0 && Math.abs(hhG - netoSpot()*pers) > 0.05) $('thp').value = String(Math.round(hhG/pers*100)/100).replace('.',',');
+  calcHHspot();
+}
+function esperaSpot(){ return (S.ot.esperas||[]).reduce(function(a,e){ return a + (Number(e.horas)||0); }, 0); }
+function netoSpot(){
+  var i = $('tini') && $('tini').value ? new Date($('tini').value) : null, f = $('tfin') && $('tfin').value ? new Date($('tfin').value) : null;
+  if (!i || !f || f < i) return 0;
+  return Math.max(0, Math.round(((f - i)/3600000 - esperaSpot())*100)/100);
+}
+function calcHHspot(){
+  var box = $('thhcalc'); if (!box) return;
+  var i = $('tini').value, f = $('tfin').value, p = parseInt($('tper').value,10) || 0;
+  if (!i || !f || !p){ box.innerHTML = ''; return; }
+  var bruto = Math.round((new Date(f) - new Date(i))/36000)/100, esp = Math.round(esperaSpot()*100)/100, neto = netoSpot();
+  var hp = Number(String($('thp').value||'').replace(',','.'));
+  var n = function(x){ return String(Math.round(x*100)/100).replace('.',','); };
+  if (hp > 0) box.innerHTML = '<b>Horas hombre: '+n(hp*p)+'</b> = '+n(hp)+' h trabajadas × '+p+' persona'+(p>1?'s':'');
+  else box.innerHTML = '<b>Horas hombre: '+n(neto*p)+'</b> = '+n(bruto)+' h entre inicio y fin'+(esp?' − '+n(esp)+' h esperando repuesto':'')+' × '+p+' persona'+(p>1?'s':'')+
+    (neto > 10 ? '<br><span style="color:#B42318">Son más de 10 h: si no trabajaron de corrido, completá las horas trabajadas por persona.</span>' : '');
+}
+function guardarTareaUI(cerrar){
+  leerReps();
+  if (cerrar && !confirmarCierre()) return;
+  leerFoto('tfoto').then(function(foto){
+    var d = { numero:S.ot.numero, solicito:$('tsol').value, lugar:$('tlug').value, codigo:$('teq').value,
+      descripcion:$('tdes').value, trabajo:$('ttra').value, inicio:$('tini').value, fin:$('tfin').value,
+      personas:$('tper').value, horasPersona:$('thp').value, repuestos:S.ot.repuestos, observaciones:$('tobs').value, foto:foto };
+    if ($('tasig')) d.asignado = $('tasig').value;
+    return llamar('guardarTarea', S.token, d, cerrar);
+  }).then(function(t){
+    aviso(t);
+    var lista = [], mn = /(OT-\d+)/.exec(t), nro = mn ? mn[1] : S.ot.numero;
+    var asig = $('tasig') ? $('tasig').value : '';
+    // Aviso al mecánico: cuando se asigna (tarea nueva o cambio de persona) y la tarea no se cerró en el mismo paso
+    if (!cerrar && asig && asig !== S.usuario.nombre && asig !== S.ot.asignadoAntes){
+      var pn = asig.split(' ')[0], lug = $('tlug').value.trim(), eq = $('teq').value, des = $('tdes').value.trim().replace(/\s+/g,' ');
+      lista.push({ label:'📲 Avisar a '+pn+' (mecánico)', texto:'Mantenimiento CDS: '+pn+', te asignaron la tarea spot '+nro+
+        ((eq||lug)?' · '+[eq,lug].filter(Boolean).join(' · '):'')+'. Pedido: '+des.slice(0,160)+($('tsol').value.trim()?' (lo pidió '+$('tsol').value.trim()+')':'')+'. Abrila: '+URL_APP+'?ot='+encodeURIComponent(nro) });
+    }
+    var mp = /Pedido (PED-\d+)/.exec(S.ot.origen||'');
+    if (cerrar && mp && S.ot.solicito) lista.push({ label:'📲 Avisar a '+S.ot.solicito+' (pidió)', texto:txtSolicitante(S.ot.solicito, 'Tu pedido '+mp[1]+(S.ot.lugar?' ('+S.ot.lugar+')':'')+' quedó resuelto.'+($('ttra')&&$('ttra').value?' Se hizo: '+$('ttra').value.trim()+'.':'')) });
+    if (lista.length) ofrecerWAvarios(lista, volver); else volver();
+  }).catch(function(){});
+}
+
+/* ---------- Checklist de equipo ---------- */
+var TIPOS_CL = { arranque:['Checklist de arranque','MANT - Arranque'], mediodia:['Checklist de medio día','MANT - Medio día'] };
+function nuevoChecklist(codigo, tipo){
+  S.clTipo = tipo || '';
+  var conCl = S.equipos.filter(function(e){ return tipo ? !esInmueble(e) : e.checklist; });
+  if (tipo==='mediodia' && (S.medioDia||[]).length){
+    var plan = {}; S.medioDia.forEach(function(x){ plan[x.codigo]=x; });
+    conCl = conCl.map(function(e){ var x=plan[e.codigo]; return x ? Object.assign({}, e, { tipo:'Planificados para hoy', nombre:e.nombre+(x.estado==='Hecho'?' (hecho)':'') }) : e; });
+  }
+  var grupos = {};
+  conCl.forEach(function(e){ (grupos[e.tipo||'Otros'] = grupos[e.tipo||'Otros'] || []).push(e); });
+  var ops = '<option value="">Elegí el equipo</option>' + Object.keys(grupos).sort().map(function(g){
+    return '<optgroup label="'+esc(g)+'">' + grupos[g].map(function(e){ return '<option value="'+esc(e.codigo)+'">'+esc(e.codigo)+' · '+esc(e.nombre)+'</option>'; }).join('') + '</optgroup>';
+  }).join('');
+  $('app').innerHTML = '<h2>'+(tipo?TIPOS_CL[tipo][0]:'Checklist de equipo')+'</h2>'+(tipo?'<div class="dato" style="color:var(--gris);margin-top:-6px">Solo Mantenimiento</div>':'')+'<div class="tarjeta">'+
+    '<label for="cleq">Equipo</label><select id="cleq" onchange="cargarChecklist(this.value)">'+ops+'</select>'+
+    '<div id="clcab"></div></div><div id="clcuerpo"></div>'+
+    '<div class="acciones" id="clvolver"><button class="sec" onclick="listado()">Volver</button></div>';
+  if (codigo){ $('cleq').value = codigo; if ($('cleq').value === codigo) cargarChecklist(codigo); else aviso('El equipo '+codigo+' no tiene checklist asignado.','err'); }
+}
+function cargarChecklist(codigo){
+  $('clcab').innerHTML=''; $('clcuerpo').innerHTML='';
+  if (!codigo) return;
+  var eqL = (S.equipos||[]).filter(function(x){ return x.codigo===codigo; })[0];
+  var plN = S.clTipo ? TIPOS_CL[S.clTipo][1] : (eqL && eqL.checklist);
+  var local = eqL && S.plantillas && S.plantillas[plN];
+  (local ? Promise.resolve({ codigo:eqL.codigo, nombre:eqL.nombre, unidad:eqL.unidad, estado:eqL.estado, ultimaLectura:eqL.lectura, plantilla:plN,
+      items: local.map(function(it){ return { grupo:it.grupo, item:it.item, critico:it.critico }; }) })
+    : llamar('plantillaChecklist', S.token, codigo, S.clTipo)).then(function(p){
+    S.cl = p;
+    p.items.forEach(function(it){ it.respuesta=''; it.comentario=''; });
+    var conLectura = p.unidad==='Km' || p.unidad==='Horas';
+    $('clcab').innerHTML =
+      (p.estado==='Fuera de servicio' ? '<div class="alerta">Este equipo figura FUERA DE SERVICIO. No lo uses hasta que Mantenimiento lo libere.</div>' : '')+
+      '<div class="dato" style="margin-top:10px;color:var(--gris)">Formulario: '+esc(p.plantilla)+' · '+p.items.length+' controles</div>'+
+      (conLectura ? '<label for="cllec">Lectura actual ('+(p.unidad==='Km'?'km':'horas')+')'+(S.clTipo?' (opcional)':'')+'</label><input id="cllec" inputmode="decimal" placeholder="'+(p.ultimaLectura?'Última cargada: '+esc(p.ultimaLectura):'')+'">' : '');
+    var gs = [], idx = {};
+    p.items.forEach(function(it,i){ if (!(it.grupo in idx)){ idx[it.grupo]=gs.length; gs.push({nombre:it.grupo, items:[]}); } gs[idx[it.grupo]].items.push(i); });
+    $('clcuerpo').innerHTML = '<div class="progreso" id="clprog"></div>' + gs.map(function(g,gi){
+      return '<div class="grupo"><div class="gcab"><span>'+esc(g.nombre)+'</span><button class="sec chico" onclick="grupoOK('+gi+')">Todo OK</button></div>'+
+        g.items.map(function(i){ var it=p.items[i];
+          return '<div class="ci" id="ci'+i+'"><div class="txt">'+esc(it.item)+(it.critico?'<span class="crit">CRÍTICO</span>':'')+'</div>'+
+            '<div class="seg"><button id="b'+i+'OK" onclick="resp('+i+',\'OK\')">OK</button><button id="b'+i+'NO" onclick="resp('+i+',\'NO\')">NO</button><button id="b'+i+'NA" onclick="resp('+i+',\'N/A\')">N/A</button></div>'+
+            '<input id="cm'+i+'" class="oculto" placeholder="¿Qué encontraste?" oninput="S.cl.items['+i+'].comentario=this.value"></div>';
+        }).join('')+'</div>';
+    }).join('')+
+    '<div class="tarjeta"><label for="clobs">Observaciones generales (opcional)</label><textarea id="clobs"></textarea>'+
+    '<label for="clfoto">Foto (opcional)</label><input id="clfoto" type="file" accept="image/*" capture="environment"></div>'+
+    '<div class="acciones"><button class="ok" onclick="enviarChecklist()">Enviar checklist</button></div>';
+    S.cl.grupos = gs;
+    progreso();
+  }).catch(function(){ $('cleq').value=''; });
+}
+function resp(i, v){
+  var it = S.cl.items[i]; it.respuesta = v;
+  ['OK','NO','NA'].forEach(function(k){ $('b'+i+k).className = ''; });
+  $('b'+i+(v==='N/A'?'NA':v)).className = 's'+(v==='N/A'?'NA':v);
+  $('cm'+i).classList.toggle('oculto', v!=='NO');
+  if (v==='NO') $('cm'+i).focus();
+  $('ci'+i).classList.remove('falta');
+  progreso();
+}
+function grupoOK(gi){ S.cl.grupos[gi].items.forEach(function(i){ if (!S.cl.items[i].respuesta) resp(i,'OK'); }); }
+function progreso(){
+  var n = S.cl.items.filter(function(it){ return it.respuesta; }).length, no = S.cl.items.filter(function(it){ return it.respuesta==='NO'; }).length;
+  $('clprog').textContent = 'Respondidos '+n+' de '+S.cl.items.length + (no ? ' · '+no+' en NO' : '');
+}
+function enviarChecklist(){
+  var p = S.cl, falta = -1;
+  p.items.forEach(function(it,i){ if (!it.respuesta){ $('ci'+i).classList.add('falta'); if (falta<0) falta=i; } });
+  if (falta >= 0){ aviso('Faltan ítems por responder (marcados en amarillo).','err'); $('ci'+falta).scrollIntoView({block:'center'}); return; }
+  for (var i=0;i<p.items.length;i++){ if (p.items[i].respuesta==='NO' && !String(p.items[i].comentario).trim()){ aviso('Contá qué encontraste en: '+p.items[i].item,'err'); $('cm'+i).focus(); return; } }
+  if (!S.clTipo && $('cllec') && !$('cllec').value.trim()){ aviso('Cargá la lectura del equipo.','err'); $('cllec').focus(); window.scrollTo(0,0); return; }
+  leerFoto('clfoto').then(function(foto){
+    var d = { codigo:p.codigo, tipo:S.clTipo||'', lectura:$('cllec')?$('cllec').value:'', observaciones:$('clobs').value, foto:foto,
+      respuestas:p.items.map(function(it){ return {grupo:it.grupo, item:it.item, respuesta:it.respuesta, comentario:it.comentario}; }) };
+    return llamar('guardarChecklist', S.token, d);
+  }).then(function(r){
+    $('msg').style.display='none';
+    var clase = r.resultado==='Habilitado' ? 'Habilitado' : (r.resultado==='No habilitado' ? 'No' : 'obs');
+    var txt = S.clTipo ? (r.fallas ? 'Quedó registrado y se generó la '+esc(r.ot)+'.' : 'Quedó registrado sin novedades.') : r.resultado==='Habilitado' ? 'Podés usar el equipo. ¡Buen turno!' :
+      (r.resultado==='No habilitado' ? 'NO uses el equipo. Avisá a tu supervisor. Mantenimiento ya tiene la '+esc(r.ot)+'.' :
+       'Podés usar el equipo. Mantenimiento recibió lo que marcaste en la '+esc(r.ot)+'.');
+    $('app').innerHTML = '<div class="res '+clase+'"><b>'+esc(r.resultado)+'</b>'+esc(r.equipo)+'<br>'+txt+'</div>'+
+      '<div class="tarjeta"><div class="dato">Checklist <b>'+esc(r.numero)+'</b> registrado.</div>'+(r.fallas?'<div class="dato">'+r.fallas+' ítem(s) en NO'+(r.criticas?', '+r.criticas+' crítico(s)':'')+'.</div>':'')+'</div>'+
+      '<div class="acciones"><button class="prim" onclick="refrescar()">Listo</button></div>';
+    window.scrollTo(0,0);
+  }).catch(function(){});
+}
+
+/* ---------- Medio día (Mantenimiento) ---------- */
+function medioDiaHoy(){
+  var l = S.medioDia||[];
+  if (!l.length){ nuevoChecklist('', 'mediodia'); aviso('Hoy no hay bienes planificados para medio día. Podés elegir cualquiera.'); return; }
+  $('app').innerHTML = '<h2>Medio día · hoy</h2><div class="dato" style="color:var(--gris);margin-top:-6px">Bienes que tienen que venir al medio día</div>'+
+    '<div class="tarjeta" style="padding:4px 14px">'+l.map(function(x){
+      return '<div class="cl" style="align-items:center"><span><b>'+esc(x.codigo)+'</b> · '+esc(x.equipo)+(x.realizo?'<br><small>'+esc(x.realizo)+' · '+esc(x.checklist)+'</small>':'')+'</span>'+
+        (x.estado==='Hecho'?'<span class="est Hecho">Hecho</span>':'<button class="prim chico" onclick="nuevoChecklist(\''+esc(x.codigo)+'\',\'mediodia\')">Hacer</button>')+'</div>';
+    }).join('')+'</div><div class="acciones"><button class="sec" onclick="nuevoChecklist(\'\',\'mediodia\')">Otro bien</button><button class="sec" onclick="listado()">Volver</button></div>';
+}
+
+/* ---------- Pedido de mantenimiento (inmuebles) ---------- */
+function nuevoPedido(cod){
+  var inm = S.equipos.filter(esInmueble);
+  $('app').innerHTML = '<h2>Pedido de mantenimiento</h2><div class="dato" style="color:var(--gris);margin-top:-6px">Para inmuebles: oficinas, baños, cocina, taller, predio, luces. Nicolás o Gustavo lo asignan y te avisamos.</div><div class="tarjeta">'+
+    '<label for="pdlu">Lugar <span class="requerido">*</span></label><select id="pdlu" onchange="$(\'pdotro\').classList.toggle(\'oculto\', this.value!==\'__otro\')"><option value="">Elegí el lugar</option>'+
+      inm.map(function(e){ return '<option value="'+esc(e.codigo)+'"'+(e.codigo===cod?' selected':'')+'>'+esc(e.nombre||e.codigo)+'</option>'; }).join('')+'<option value="__otro">Otro lugar</option></select>'+
+    '<input id="pdotro" class="oculto" placeholder="¿Dónde?" style="margin-top:8px">'+
+    '<label for="pdde">¿Qué pasa? <span class="requerido">*</span></label><textarea id="pdde" placeholder="Ej.: pierde agua la canilla del baño de planta"></textarea>'+
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="pdur" type="checkbox" style="width:auto"> Es urgente</label>'+
+    '<label for="pdfo">Foto (opcional)</label><input id="pdfo" type="file" accept="image/*" capture="environment"></div>'+
+    '<div class="acciones"><button class="prim" onclick="enviarPedido()">Enviar pedido</button><button class="sec" onclick="listado()">Volver</button></div>';
+}
+function enviarPedido(){
+  var lu = $('pdlu').value, otro = lu==='__otro';
+  var d = { codigo: otro ? '' : lu, lugar: otro ? $('pdotro').value : '', descripcion:$('pdde').value, urgente:$('pdur').checked };
+  if (!lu || (otro && !d.lugar.trim())){ aviso('Indicá el lugar.','err'); return; }
+  if (!d.descripcion.trim()){ aviso('Contá qué pasa.','err'); return; }
+  leerFoto('pdfo').then(function(f){ d.foto=f; return llamar('crearPedido', S.token, d); }).then(function(t){ aviso(t); refrescar(); }).catch(function(){});
+}
+
+/* =================== TABLERO GENERAL (Administradores) =================== */
+var URL_APP = ES_WEB ? (location.origin + location.pathname.replace(/index\.html$/, '')) : 'https://script.google.com/macros/s/AKfycbxJelo8z9bjNHtwZ4wWhoXShZO6impgtAPqtXtd8XQayN7nCHy_9WDQj3m8SO1eJOMT/exec';
+var T = { tab:'resumen', mes:'', ots:null, f:{ estado:'activas', tipo:'', q:'', desde:'', hasta:'', campo:'apertura', extra:'' }, eq:null, fe:{ tipo:'', estado:'', q:'' }, it:null, pl:'',
+          cv:'registros', cf:{ dia:'', resultado:'', q:'' }, cl:null };
+var SERIES = [['correctivo','Correctivo','#2a78d6'],['preventivo','Preventivo','#eb6834'],['tarea','Tarea spot','#1baf7a'],['otros','Otros','#eda100']];
+function fmtN(n){ return String(Math.round((Number(n)||0)*10)/10).replace('.',','); }
+
+function tablero(tab){
+  if (tab) T.tab = tab;
+  $('app').classList.add('ancho');
+  var tabs = [['resumen','Resumen'],['ot','Órdenes de trabajo'],['pedidos','Pedidos'],['plan','Plan preventivo'],['bienes','Bienes e inmuebles'],['checklist','Checklists'],['consumos','Combustible y consumos'],['avisos','Avisos por mail']];
+  $('app').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:6px 0">Tablero general</h2>'+
+    '<button class="sec chico" onclick="salirTablero()">← Volver a la app</button></div>'+
+    '<div class="tabs">'+tabs.map(function(t){ return '<button class="'+(t[0]===T.tab?'act':'')+'" onclick="tablero(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div><div id="tb"></div>';
+  ({ resumen:tResumen, ot:tOT, pedidos:tPedidos, plan:tPlan, bienes:tBienes, checklist:tItems, consumos:tConsumos, avisos:tAvisos })[T.tab]();
+}
+function salirTablero(){ $('app').classList.remove('ancho'); T.ots=null; T.eq=null; T.it=null; refrescar(); }
+function cerrarModal(){ var m=$('modal'); if (m) m.remove(); }
+function modal(html){ cerrarModal(); var d=document.createElement('div'); d.id='modal'; d.className='modal'; d.innerHTML='<div class="caja">'+html+'</div>';
+  d.addEventListener('click', function(e){ if (e.target===d) cerrarModal(); }); document.body.appendChild(d); }
+
+/* ---------- Resumen ---------- */
+function barras(lista, unidad, vacio){
+  if (!lista || !lista.length) return '<div class="vacio" style="padding:10px">'+(vacio||'Sin datos en el período.')+'</div>';
+  var max = Math.max.apply(null, lista.map(function(x){ return x.valor; })) || 1;
+  return lista.map(function(x){
+    var t = esc(x.nombre)+': '+fmtN(x.valor)+(unidad?' '+unidad:'');
+    return '<div class="hb" title="'+t+'"><span class="n">'+esc(x.nombre)+'</span><span class="tr"><span class="f" style="display:block;width:'+Math.max(1,x.valor/max*100)+'%"></span></span><span class="num">'+fmtN(x.valor)+'</span></div>';
+  }).join('');
+}
+function apiladas(serie){
+  var tot = serie.map(function(m){ return SERIES.reduce(function(a,s){ return a+m[s[0]]; },0); });
+  var max = Math.max.apply(null, tot) || 1;
+  var cols = serie.map(function(m,i){
+    return '<div class="col" title="'+esc(m.mes)+': '+tot[i]+' OT">'+SERIES.filter(function(s){ return m[s[0]]; }).map(function(s){
+      return '<div class="seg" title="'+esc(m.mes)+' · '+s[1]+': '+m[s[0]]+'" style="height:calc('+(m[s[0]]/max*100)+'% - 2px);background:'+s[2]+'"></div>'; }).join('')+'</div>';
+  }).join('');
+  return '<div class="leyenda">'+SERIES.map(function(s){ return '<span><i style="background:'+s[2]+'"></i>'+s[1]+'</span>'; }).join('')+'</div>'+
+    '<div class="apil">'+cols+'</div><div class="ejes">'+serie.map(function(m){ return '<span>'+esc(m.mes)+'</span>'; }).join('')+'</div>'+
+    '<div style="overflow-x:auto"><table class="tabla" style="margin-top:10px"><tr><th>Mes</th>'+SERIES.map(function(s){ return '<th class="num">'+(s[0]==='tarea'?'Tareas':s[1])+'</th>'; }).join('')+'<th class="num">Total</th></tr>'+
+    serie.map(function(m,i){ return '<tr><td>'+esc(m.mes)+'</td>'+SERIES.map(function(s){ return '<td class="num">'+m[s[0]]+'</td>'; }).join('')+'<td class="num"><b>'+tot[i]+'</b></td></tr>'; }).join('')+'</table></div>';
+}
+function tResumen(){
+  if (!T.mes) T.mes = ahora().slice(0,7);
+  llamar('tablero', S.token, T.mes).then(function(d){
+    var k = d.kpi;
+    var kp = function(v,t,al,ir){ return '<div class="kpi clic'+(al?' alerta':'')+'" role="button" tabindex="0" title="Ver y gestionar" onclick="irKPI(\''+ir+'\')" onkeydown="if(event.key===\'Enter\')irKPI(\''+ir+'\')"><div class="v">'+v+'</div><div class="t">'+t+'</div><div class="ir">Ver y gestionar →</div></div>'; };
+    var p = function(tit, sub, cuerpo){ return '<div class="panel"><h4>'+tit+(sub?' <span class="sub">· '+sub+'</span>':'')+'</h4>'+cuerpo+'</div>'; };
+    var det = d.detenidos.length ? '<table class="tabla"><tr><th>Equipo</th><th>Estado</th><th>Desde</th><th>OT</th></tr>'+d.detenidos.map(function(x){
+        return '<tr'+(x.ot?' class="clic" onclick="verOT(\''+esc(x.ot)+'\')"':'')+'><td><b>'+esc(x.codigo)+'</b> '+esc(x.nombre)+'</td><td><span class="est Fuera">'+esc(x.estado)+'</span></td><td>'+esc(x.desde)+'</td><td>'+esc(x.ot)+'</td></tr>'; }).join('')+'</table>'
+      : '<div class="vacio" style="padding:10px">Ningún equipo detenido.</div>';
+    var cl = (d.noHabilitadosHoy.length ? '<div class="alerta" style="margin:0 0 10px">No habilitados hoy: '+d.noHabilitadosHoy.map(function(x){ return esc(x.codigo)+' ('+esc(x.operador)+(x.ot?', '+esc(x.ot):'')+')'; }).join(' · ')+'</div>' : '')+
+      '<div class="dato" style="color:var(--gris);margin-bottom:6px">Sin checklist hoy ('+d.faltan.length+'):</div>'+
+      (d.faltan.length ? '<div class="chips">'+d.faltan.map(function(x){ return '<span title="'+esc(x.nombre)+'">'+esc(x.codigo)+'</span>'; }).join('')+'</div>' : '<div class="dato">Todos los equipos tienen su checklist de hoy.</div>');
+    var mat = d.materiales.length ? '<table class="tabla"><tr><th>Material / repuesto</th><th class="num">Cantidad</th></tr>'+d.materiales.map(function(x){ return '<tr><td>'+esc(x.nombre)+'</td><td class="num">'+fmtN(x.valor)+'</td></tr>'; }).join('')+'</table>' : '<div class="vacio" style="padding:10px">Sin consumos cargados en el mes.</div>';
+    $('tb').innerHTML =
+      '<div class="barra"><div><label for="tmes">Mes</label><input id="tmes" type="month" value="'+esc(T.mes)+'" onchange="T.mes=this.value;tResumen()"></div>'+
+      '<button class="sec chico" onclick="tResumen()">Actualizar</button><span class="dato" style="color:var(--gris)">Actualizado '+esc(d.actualizado)+'</span></div>'+
+      '<div class="kpis">'+kp(k.abiertas,'OT abiertas (hoy)',0,'abiertas')+kp(k.enCurso,'OT en curso (hoy)',0,'encurso')+kp(k.detenidos,'Equipos detenidos (hoy)',k.detenidos>0,'detenidos')+
+      kp(k.checklistsHoy+' / '+k.equiposConChecklist,'Checklists hechos hoy',0,'checklists')+kp(k.noHabilitadosHoy,'No habilitados hoy',k.noHabilitadosHoy>0,'nohab')+
+      kp(k.abiertasMes,'OT abiertas en el mes',0,'abiertasMes')+kp(k.cerradasMes,'OT cerradas en el mes',0,'cerradasMes')+kp(fmtN(k.hhMes),'Horas hombre del mes',0,'hh')+
+      kp(fmtN(k.horasParadaMes),'Horas de parada del mes',0,'parada')+kp(k.tareasMes,'Tareas spot del mes',0,'tareas')+
+      kp(k.prevVencidos,'Services vencidos (hoy)',k.prevVencidos>0,'prevVenc')+kp(k.prevProximos,'Services próximos (hoy)',0,'prevProx')+
+      kp(fmtN(k.litrosMes),'Litros de combustible del mes',0,'litros')+'</div>'+
+      '<div class="paneles">'+
+      p('Equipos detenidos','ahora',det)+
+      p('Checklists de hoy','',cl)+
+      p('Órdenes de trabajo por mes','últimos 6 meses',apiladas(d.serie))+
+      p('Horas hombre por persona','mes',barras(d.hhPersona,'h','Todavía no hay horas cargadas en OT del mes.')+(k.hhTareas?'<div class="dato" style="color:var(--gris);margin-top:6px">+ '+fmtN(k.hhTareas)+' h en tareas excepcionales</div>':''))+
+      p('Horas de parada por equipo','mes',barras(d.paradaEquipo,'h','Sin paradas en el mes.'))+
+      p('Equipos con más OT','últimos 90 días',barras(d.equiposMasOT,'OT'))+
+      p('Controles que más fallan en checklist','últimos 30 días',barras(d.fallasChecklist,'veces en NO','Sin fallas en checklists.'))+
+      p('OT del mes por tipo','',barras(d.porTipoMes,'OT'))+
+      p('Materiales y repuestos usados','mes',mat)+
+      '</div>';
+  });
+}
+
+/* ---------- Indicadores clickeables: abren la lista filtrada ---------- */
+function irKPI(k){
+  var m = T.mes || ahora().slice(0,7), ult = new Date(Number(m.slice(0,4)), Number(m.slice(5,7)), 0).getDate();
+  var d1 = m+'-01', d2 = m+'-'+(ult<10?'0':'')+ult, hoy = ahora().slice(0,10);
+  var f = { estado:'todas', tipo:'', q:'', desde:'', hasta:'', campo:'apertura', extra:'' };
+  var ot = { abiertas:{estado:'Abierta'}, encurso:{estado:'En curso'}, abiertasMes:{desde:d1,hasta:d2},
+    cerradasMes:{estado:'Cerrada',campo:'cierre',desde:d1,hasta:d2}, hh:{desde:d1,hasta:d2,extra:'hh'},
+    parada:{desde:d1,hasta:d2,extra:'parada'}, tareas:{tipo:'Tarea excepcional',campo:'trabajo',desde:d1,hasta:d2} };
+  if (ot[k]){ Object.keys(ot[k]).forEach(function(x){ f[x]=ot[k][x]; }); T.f=f; T.ots=null; tablero('ot'); return; }
+  if (k==='prevVenc' || k==='prevProx'){ P.sv='estado'; P.f={ q:'', estado:(k==='prevVenc'?'Vencido':'Próximo'), plan:'' }; P.items=null; tablero('plan'); return; }
+  if (k==='litros'){ C2.tipo='mes'; C2.ref=m; C2.d=null; tablero('consumos'); return; }
+  if (k==='detenidos'){ T.fe={ tipo:'', estado:'__det', q:'' }; T.eq=null; tablero('bienes'); return; }
+  if (k==='checklists' || k==='nohab'){ T.cv='registros'; T.cf={ dia:hoy, resultado:(k==='nohab'?'No habilitado':''), q:'' }; T.cl=null; tablero('checklist'); }
+}
+
+/* ---------- Órdenes de trabajo ---------- */
+function tOT(){
+  var cargar = T.ots ? Promise.resolve(T.ots) : llamar('adminOTs', S.token);
+  cargar.then(function(ots){
+    T.ots = ots;
+    var tipos = {}; ots.forEach(function(o){ if (o.tipo) tipos[o.tipo]=1; });
+    var f = T.f;
+    $('tb').innerHTML = '<div class="barra">'+
+      '<div><label for="fes">Estado</label><select id="fes">'+[['activas','Abiertas y en curso'],['Abierta','Abierta'],['En curso','En curso'],['Pausada','Pausada'],['Cerrada','Cerrada'],['Anulada','Anulada'],['todas','Todas']].map(function(x){ return '<option value="'+x[0]+'"'+(f.estado===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select></div>'+
+      '<div><label for="fti">Tipo</label><select id="fti"><option value="">Todos</option>'+Object.keys(tipos).sort().map(function(t){ return '<option'+(f.tipo===t?' selected':'')+'>'+esc(t)+'</option>'; }).join('')+'</select></div>'+
+      '<div><label for="fca">Fechas por</label><select id="fca">'+[['apertura','Apertura'],['cierre','Cierre'],['trabajo','Inicio del trabajo']].map(function(x){ return '<option value="'+x[0]+'"'+(f.campo===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select></div>'+
+      '<div><label for="fde">Desde</label><input id="fde" type="date" value="'+esc(f.desde)+'"></div><div><label for="fha">Hasta</label><input id="fha" type="date" value="'+esc(f.hasta)+'"></div>'+
+      '<div><label for="fex">Mostrar</label><select id="fex">'+[['','Todas'],['hh','Con horas hombre'],['parada','Con equipo detenido']].map(function(x){ return '<option value="'+x[0]+'"'+(f.extra===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select></div>'+
+      '<div style="flex:1;min-width:200px"><label for="fq">Buscar</label><input id="fq" placeholder="Número, equipo, lugar, texto, persona" value="'+esc(f.q)+'"></div>'+
+      '<button class="sec chico" onclick="T.ots=null;tOT()">Actualizar</button></div><div id="otres" class="dato" style="color:var(--gris);margin-bottom:6px"></div><div class="scroll" id="ottabla"></div>';
+    ['fes','fti','fca','fde','fha','fex'].forEach(function(id){ $(id).onchange = filtrarOT; }); $('fq').oninput = filtrarOT;
+    filtrarOT();
+  });
+}
+function filtrarOT(){
+  var f = T.f; f.estado=$('fes').value; f.tipo=$('fti').value; f.campo=$('fca').value; f.desde=$('fde').value; f.hasta=$('fha').value; f.extra=$('fex').value; f.q=$('fq').value;
+  var q = f.q.toLowerCase().trim();
+  var l = T.ots.filter(function(o){
+    if (f.estado==='activas' && (o.estado==='Cerrada' || o.estado==='Anulada')) return false;
+    if (['activas','todas'].indexOf(f.estado)<0 && o.estado!==f.estado) return false;
+    if (f.tipo && o.tipo!==f.tipo) return false;
+    var dia = f.campo==='cierre' ? o.diaCierre : (f.campo==='trabajo' ? (o.diaTrabajo || o.dia) : o.dia);
+    if ((f.desde || f.hasta) && !dia) return false;
+    if (f.desde && dia < f.desde) return false;
+    if (f.hasta && dia > f.hasta) return false;
+    if (f.extra==='hh' && !(Number(o.hh) > 0)) return false;
+    if (f.extra==='parada' && o.detenido!=='Sí') return false;
+    if (q && [o.numero,o.codigo,o.equipo,o.descripcion,o.abrio,o.asignado,o.cerro,o.trabajo].join(' ').toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var thh = l.reduce(function(a,o){ return a+(Number(o.hh)||0); },0), tpa = l.reduce(function(a,o){ return a+(Number(o.parada)||0); },0);
+  $('otres').innerHTML = '<b>'+l.length+' OT</b>'+(thh?' · '+fmtN(thh)+' horas hombre':'')+(tpa?' · '+fmtN(tpa)+' horas de parada':'');
+  $('ottabla').innerHTML = '<table class="tabla"><tr><th>N°</th><th>Apertura</th><th>Equipo / lugar</th><th>Tipo</th><th>Prioridad</th><th>Estado</th><th>Asignada a</th><th class="num">HH</th><th class="num">Parada (h)</th><th>Descripción</th></tr>'+
+    (l.map(function(o){
+      return '<tr class="clic" onclick="verOT(\''+esc(o.numero)+'\')"><td style="white-space:nowrap"><b>'+esc(o.numero)+'</b></td><td style="white-space:nowrap">'+esc(o.fecha)+'</td><td>'+esc(o.equipo)+(o.detenido==='Sí'&&o.estado!=='Cerrada'&&o.estado!=='Anulada'?' <span class="est Fuera">detenido</span>':'')+'</td>'+
+        '<td>'+esc(o.tipo)+'</td><td>'+esc(o.prioridad)+'</td><td><span class="est '+esc(o.estado.split(' ')[0])+'">'+esc(o.estado)+'</span></td><td>'+esc(o.asignado||'—')+'</td>'+
+        '<td class="num">'+esc(o.hh?fmtN(o.hh):'')+'</td><td class="num">'+esc(o.parada?fmtN(o.parada):(o.detenido==='Sí'&&o.estado!=='Cerrada'&&o.estado!=='Anulada'?'en curso':''))+'</td><td>'+esc(o.descripcion.slice(0,110))+(o.descripcion.length>110?'…':'')+'</td></tr>';
+    }).join('') || '<tr><td colspan="10" class="vacio">No hay OT con esos filtros.</td></tr>')+'</table>';
+}
+/* ---------- Tablero abierto: cada 5 minutos busca pedidos y checklists nuevos, suena y actualiza ---------- */
+var _adm = { t:null, desde:0 }, _audio = null;
+document.addEventListener('pointerdown', function(){ try { if (!_audio) _audio = new (window.AudioContext||window.webkitAudioContext)(); if (_audio.state==='suspended') _audio.resume(); } catch(e){} }, true);
+function sonidoOn(){ try { return localStorage.getItem('cds_sonido') !== 'no'; } catch(e){ return true; } }
+function sonar(){
+  if (!sonidoOn()) return;
+  try {
+    if (!_audio) _audio = new (window.AudioContext||window.webkitAudioContext)();
+    if (_audio.state==='suspended') _audio.resume();
+    [[880,0],[1175,0.18],[880,0.36]].forEach(function(n){
+      var o=_audio.createOscillator(), g=_audio.createGain(), t0=_audio.currentTime+n[1];
+      o.type='sine'; o.frequency.value=n[0]; o.connect(g); g.connect(_audio.destination);
+      g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.35,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.16);
+      o.start(t0); o.stop(t0+0.17);
+    });
+  } catch(e){}
+}
+function vigilarAdmin(){
+  if (_adm.t || !S.usuario || S.usuario.rol !== 'Administrador') return;
+  llamarSilencioso('novedadesAdmin', S.token, 0).then(function(r){ _adm.desde = r.ahora; }).catch(function(){});
+  _adm.t = setInterval(revisarNovedades, 300000);
+}
+function revisarNovedades(){
+  if (!S.token || !S.usuario || S.usuario.rol !== 'Administrador'){ clearInterval(_adm.t); _adm.t=null; return; }
+  llamarSilencioso('novedadesAdmin', S.token, _adm.desde).then(function(r){
+    _adm.desde = r.ahora;
+    var hay = r.pedidos.length || r.checklists.length;
+    if (hay){ sonar(); mostrarNovedades(r); }
+    actualizarPantalla(hay);
+  }).catch(function(){});
+}
+/* Actualiza lo que se está viendo, salvo que haya una ventana abierta o se esté escribiendo. */
+function actualizarPantalla(){
+  var a = document.activeElement, escribiendo = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $('app').contains(a) && a.id!=='buscar';
+  if ($('modal') || escribiendo) return;
+  if ($('tb') && ['resumen','ot','pedidos'].indexOf(T.tab) >= 0){ T.ots=null; T.ped=null; tablero(T.tab); }
+  else if ($('inicioLista')) refrescar();
+}
+function mostrarNovedades(r){
+  var box = document.getElementById('novedades');
+  if (!box){ box=document.createElement('div'); box.id='novedades';
+    box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9000;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:var(--fondo,#fff);border:2px solid #046AB3;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:12px';
+    document.body.appendChild(box); box._items=[]; }
+  var hora = ahora().slice(11,16);
+  r.pedidos.forEach(function(p){ box._items.unshift('<div style="padding:6px 0;border-bottom:1px solid #e5e7eb"><b>🏢 '+esc(p.numero)+'</b>'+(p.urgente?' <span style="color:#B42318;font-weight:700">URGENTE</span>':'')+' · '+esc(p.lugar)+'<div class="dato" style="margin:2px 0 0">'+esc(p.solicitante)+': '+esc(p.descripcion)+' · '+hora+'</div></div>'); });
+  r.checklists.forEach(function(c){ var col = c.resultado==='No habilitado'?'#B42318':(/observ/i.test(c.resultado)?'#B54708':'#067647');
+    box._items.unshift('<div style="padding:6px 0;border-bottom:1px solid #e5e7eb"><b>✓ '+esc(c.codigo)+'</b> · <span style="color:'+col+';font-weight:700">'+esc(c.resultado)+'</span>'+(c.ot?' · '+esc(c.ot):'')+'<div class="dato" style="margin:2px 0 0">'+esc(c.operador)+' · '+hora+'</div></div>'); });
+  box._items = box._items.slice(0,15);
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:#046AB3">🔔 Novedades</b>'+
+    '<button class="sec chico" onclick="this.closest(\'#novedades\').remove()">Cerrar</button></div>'+box._items.join('')+
+    '<div class="acciones" style="margin-top:8px"><button class="prim chico" onclick="irNovedad(\'pedidos\')">Ver pedidos</button><button class="sec chico" onclick="irNovedad(\'ot\')">Ver OT</button>'+
+    '<button class="sec chico" onclick="alternarSonido(this)">'+(sonidoOn()?'🔕 Silenciar':'🔔 Activar sonido')+'</button></div>';
+}
+function irNovedad(tab){ var b=$('novedades'); if (b) b.remove(); cerrarModal(); T.ots=null; T.ped=null; tablero(tab); }
+function alternarSonido(btn){ var on=!sonidoOn(); try { localStorage.setItem('cds_sonido', on?'si':'no'); } catch(e){} btn.textContent = on?'🔕 Silenciar':'🔔 Activar sonido'; if (on) sonar(); }
+
+/* ---------- Enter = avanzar: pasa al campo siguiente o toca el botón principal que sigue ---------- */
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  var el = e.target, tag = (el.tagName||'').toLowerCase();
+  if (tag !== 'input' && tag !== 'select') return;
+  if (['checkbox','radio','file','button','submit','hidden'].indexOf((el.type||'').toLowerCase()) >= 0) return;
+  var scope = document.getElementById('visor') || $('modal') || $('app');
+  if (!scope || !scope.contains(el)) return;
+  var vis = function(x){ return x.offsetParent !== null && !x.disabled; };
+  var sigue = function(x){ return el.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING; };
+  var campos = Array.prototype.filter.call(scope.querySelectorAll('input,select'), function(x){
+    return vis(x) && sigue(x) && ['checkbox','radio','file','button','submit','hidden'].indexOf((x.type||'').toLowerCase()) < 0; });
+  var botones = Array.prototype.filter.call(scope.querySelectorAll('button.prim,button.ok'), function(x){ return vis(x) && sigue(x); });
+  var campo = campos[0], boton = botones[0];
+  e.preventDefault();
+  if (boton && (!campo || (boton.compareDocumentPosition(campo) & Node.DOCUMENT_POSITION_FOLLOWING))) { el.blur(); boton.click(); }
+  else if (campo) { campo.focus(); if (campo.select && campo.tagName.toLowerCase()==='input') try { campo.select(); } catch(x){} }
+});
+
+/* ---------- Fotos: se ven dentro de la app, sin pedir acceso al Drive ---------- */
+function linkFoto(url, txt){ return '<a href="#" onclick="verFotoApp(\''+esc(url).replace(/'/g,'%27')+'\');return false">'+esc(txt)+'</a>'; }
+function verFotoApp(url){
+  var v = document.getElementById('visor');
+  if (!v){ v = document.createElement('div'); v.id='visor';
+    v.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px';
+    v.onclick=function(e){ if (e.target===v || e.target.id==='visorX') v.remove(); }; document.body.appendChild(v); }
+  v.innerHTML='<div style="color:#fff;font-weight:600">Cargando foto…</div>';
+  llamarSilencioso('verFoto', S.token, url).then(function(d){
+    v.innerHTML='<img src="'+d+'" style="max-width:100%;max-height:85vh;border-radius:8px"><button id="visorX" class="sec" style="margin-top:12px;max-width:220px">Cerrar</button>';
+  }).catch(function(e){ v.innerHTML='<div style="color:#fff">No se pudo abrir la foto.</div><button id="visorX" class="sec" style="margin-top:12px;max-width:220px">Cerrar</button>'; });
+}
+
+/* ---------- Espera de repuesto ---------- */
+function htmlEsperas(es){
+  if (!es || !es.length) return '';
+  var tot = es.reduce(function(a,e){ return a+(Number(e.horas)||0); }, 0);
+  return '<h3>Espera de repuestos · '+fmtH(tot)+'</h3>'+es.map(function(e){
+    return '<div class="cl" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(e.repuesto)+(e.codigo?' · '+esc(e.codigo):'')+'</b>'+
+      '<span class="chip" style="'+(e.abierta?'background:#FDECEA;color:#B42318':'')+'">'+(e.abierta?'Esperando':'Recibido')+'</span></div>'+
+      '<div class="dato" style="margin:4px 0 0">Dónde: '+esc(e.donde)+' · Pedido el '+esc(e.pedido)+(e.estimada?' · Llegada estimada '+esc(e.estimada):'')+'</div>'+
+      '<div class="dato" style="margin:2px 0 0;color:var(--gris)">Pausó '+esc(e.pauso)+' el '+esc(e.inicio)+(e.fin?' · Llegó el '+esc(e.fin):'')+' · '+fmtH(e.horas)+' de espera</div></div>';
+  }).join('');
+}
+function fmtH(h){ h=Number(h)||0; return h>=24 ? (Math.round(h/24*10)/10+' días ('+Math.round(h)+' h)').replace('.',',') : (Math.round(h*10)/10+' h').replace('.',','); }
+var _rep = { n:'', volver:'' };
+/* Pedido de repuesto. Se usa desde la OT del mecánico y desde la ventana de la OT en el Tablero (volver='tablero'). */
+function formRepuesto(n, volver){
+  _rep = { n: n || S.ot.numero, volver: volver || '' };
+  var ahoraLoc = ahora();
+  modal('<h2 style="margin:0 0 6px">📦 Pedido de repuesto · '+esc(_rep.n)+'</h2><p class="dato">La OT queda pausada: se cortan las horas de los mecánicos, el equipo queda <b>no habilitado</b> y el tiempo de parada sigue contando hasta que llegue el repuesto.</p>'+
+    '<label for="erep">Repuesto que falta</label><input id="erep" placeholder="Ej.: bomba hidráulica">'+
+    '<label for="ecod">Código NetSuite (si tiene)</label><input id="ecod">'+
+    '<label for="edon">Dónde se pidió o se consigue</label><input id="edon" placeholder="Proveedor, tornería, concesionario...">'+
+    '<div class="fechas"><div><label for="eped">Pedido el (día y hora)</label><input id="eped" type="datetime-local" value="'+esc(ahoraLoc)+'"></div>'+
+    '<div><label for="eest">Llegada aproximada (día y hora)</label><input id="eest" type="datetime-local"></div></div>'+
+    '<div class="dato" style="color:var(--gris);font-size:.85em">Si no sabés la hora, poné el día y dejá 00:00.</div>'+
+    '<label for="eobs">Observaciones (opcional)</label><textarea id="eobs"></textarea>'+
+    '<div class="acciones"><button class="prim" onclick="enviarRepuesto()">Pausar OT</button><button class="sec" onclick="cerrarModal()">Cancelar</button></div>');
+}
+function enviarRepuesto(){
+  var d = { repuesto:$('erep').value.trim(), codigo:$('ecod').value.trim(), donde:$('edon').value.trim(), pedido:$('eped').value, estimada:$('eest').value, obs:$('eobs').value.trim() };
+  if (!d.repuesto || !d.donde || !d.pedido){ aviso('Completá el repuesto, dónde se pidió y cuándo.','err'); return; }
+  llamar('pausarPorRepuesto', S.token, _rep.n, d).then(function(t){
+    aviso(t); cerrarModal();
+    if (_rep.volver === 'tablero'){ T.ots=null; tablero(T.tab); setTimeout(function(){ verOT(_rep.n); }, 900); } else abrirOT(_rep.n);
+  }).catch(function(){});
+}
+function llegoRepuesto(){
+  if (!confirm('¿Llegó el repuesto? La OT vuelve a En curso y se cierra el tiempo de espera.')) return;
+  llamar('reanudarPorRepuesto', S.token, S.ot.numero).then(function(t){ aviso(t); abrirOT(S.ot.numero); }).catch(function(){});
+}
+
+function verOT(n){
+  var ir = T.ots ? Promise.resolve(T.ots) : llamar('adminOTs', S.token);
+  ir.then(function(ots){
+    T.ots = ots;
+    var o = ots.filter(function(x){ return x.numero===n; })[0]; if (!o) return;
+    var activa = o.estado!=='Cerrada' && o.estado!=='Anulada';
+    var ops = '<option value="">Sin asignar</option>'+S.tecnicos.map(function(t){ return '<option value="'+esc(t.nombre)+'"'+(t.nombre===o.asignado?' selected':'')+'>'+esc(tecLbl(t))+'</option>'; }).join('');
+    modal('<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">'+esc(o.numero)+' · '+esc(o.equipo)+'</h2><span class="est '+esc(o.estado.split(' ')[0])+'">'+esc(o.estado)+'</span></div>'+
+      '<div class="dato" style="margin-top:8px">'+esc(o.tipo)+(o.prioridad?' · Prioridad '+esc(o.prioridad):'')+(o.origen?' · Origen: '+esc(o.origen):'')+'</div>'+
+      '<div class="dato">Abrió '+esc(o.abrio)+' el '+esc(o.fecha)+(o.cerro?' · Cerró '+esc(o.cerro)+' el '+esc(o.cierre):'')+'</div>'+
+      (o.hh||o.parada?'<div class="dato">Horas hombre: '+esc(fmtN(o.hh))+(o.parada?' · Horas de parada: '+esc(fmtN(o.parada)):'')+'</div>':'')+
+      '<h3>Descripción</h3><div class="dato" style="white-space:pre-wrap">'+esc(o.descripcion)+'</div>'+
+      (o.trabajo?'<h3>Trabajo realizado</h3><div class="dato" style="white-space:pre-wrap">'+esc(o.trabajo)+'</div>':'')+
+      ((o.fotoA||o.fotoC)?'<h3>Fotos</h3><div class="dato">'+(o.fotoA?linkFoto(o.fotoA,'📷 Foto de apertura'):'')+(o.fotoA&&o.fotoC?' · ':'')+(o.fotoC?linkFoto(o.fotoC,'📷 Foto del trabajo terminado'):'')+'</div>':'')+
+      htmlEsperas(o.esperas)+
+      (o.observaciones?'<h3>Observaciones e historial</h3><div class="dato" style="white-space:pre-wrap">'+esc(o.observaciones)+'</div>':'')+
+      '<h3>Acciones</h3><div class="grid2">'+
+      (activa?'<div><label for="masig">Asignar a</label><div style="display:flex;gap:8px"><select id="masig">'+ops+'</select><button class="prim chico" onclick="asignarOT(\''+esc(o.numero)+'\',$(\'masig\').value)">Guardar</button></div></div>':'')+
+      (!activa?'<div><label>&nbsp;</label><button class="sec" onclick="accionOT(\''+esc(o.numero)+'\',\'reabrir\')">Reabrir OT</button></div>':'')+
+      (o.estado==='Abierta'||o.estado==='En curso'?'<div><label>&nbsp;</label><button class="sec" onclick="formRepuesto(\''+esc(o.numero)+'\',\'tablero\')">📦 Pedido de repuesto (pausa la OT)</button></div>':'')+
+      (o.estado==='Abierta'||o.estado==='En curso'?'<div><label for="mpau">Pausar (motivo opcional)</label><div style="display:flex;gap:8px"><input id="mpau" placeholder="Ej.: entra una urgencia"><button class="sec chico" onclick="accionOT(\''+esc(o.numero)+'\',\'pausar\',$(\'mpau\').value)">⏸ Pausar</button></div></div>':'')+
+      (o.estado==='Pausada'?'<div><label>&nbsp;</label><button class="prim" onclick="accionOT(\''+esc(o.numero)+'\',\'reanudar\')">'+((o.esperas||[]).some(function(e){return e.abierta;})?'✅ Llegó el repuesto: reanudar':'▶ Reanudar OT')+'</button></div>':'')+
+      (o.estado!=='Anulada'?'<div><label for="manu">Anular (motivo)</label><div style="display:flex;gap:8px"><input id="manu" placeholder="Ej.: cargada por error, duplicada"><button class="sec chico" style="color:var(--rojo);border-color:var(--rojo)" onclick="anularOT(\''+esc(o.numero)+'\')">Anular</button></div></div>':'')+
+      '</div><div class="acciones" style="grid-template-columns:1fr 1fr">'+(activa?'<button class="prim" onclick="cerrarModal();$(\'app\').classList.remove(\'ancho\');abrirOT(\''+esc(o.numero)+'\')">Cargar avance / cerrar</button>':'<span></span>')+
+      '<button class="sec" onclick="cerrarModal()">Cerrar ventana</button></div>');
+  });
+}
+function anularOT(n){
+  if (!$('manu').value.trim()){ aviso('Indicá el motivo de la anulación.','err'); return; }
+  if (anularOT.ok !== n){ anularOT.ok = n; aviso('Tocá "Anular" otra vez para confirmar.'); setTimeout(function(){ anularOT.ok=null; },6000); return; }
+  anularOT.ok = null; accionOT(n,'anular',$('manu').value);
+}
+/** Asigna y, si esa persona tiene otra OT abierta o en curso, ofrece pausarla para no duplicar horas. */
+function asignarOT(n, nombre, luego){
+  llamar('adminAccionOT', S.token, n, 'asignar', nombre||'').then(function(t){
+    aviso(t);
+    if (!nombre) return [];
+    return llamar('adminOTsActivasDe', S.token, nombre, n);
+  }).then(function(otras){
+    otras = otras || [];
+    var pausar = otras.length && confirm(nombre+' tiene '+otras.length+' OT abierta(s) o en curso: '+otras.map(function(o){ return o.numero+' ('+o.equipo+')'; }).join(', ')+
+      '.\n\n¿Las pausamos para que no se superpongan las horas?');
+    var cad = Promise.resolve();
+    if (pausar) otras.forEach(function(o){ cad = cad.then(function(){ return llamar('adminAccionOT', S.token, o.numero, 'pausar', 'Entra la '+n); }); });
+    return cad.then(function(){ if (pausar) aviso('Se pausaron '+otras.length+' OT de '+nombre+'.'); });
+  }).then(function(){
+    var txt = nombre ? waTexto(n, nombre.split(' ')[0]) : '';
+    cerrarModal(); T.ots=null;
+    var sig = function(){ if (luego) luego(); else tablero(T.tab); };
+    if (nombre) ofrecerWA(txt, sig); else sig();
+  }).catch(function(){});
+}
+function accionOT(n, accion, dato){
+  llamar('adminAccionOT', S.token, n, accion, dato||'').then(function(t){ aviso(t); cerrarModal(); T.ots=null; tablero(T.tab); });
+}
+
+/* ---------- Bienes e inmuebles ---------- */
+function tBienes(){
+  var cargar = T.eq ? Promise.resolve(T.eq) : llamar('adminEquipos', S.token);
+  cargar.then(function(d){
+    T.eq = d; var f = T.fe;
+    $('tb').innerHTML = '<div class="barra">'+
+      '<div><label for="bti">Tipo</label><select id="bti"><option value="">Todos</option>'+d.tipos.map(function(t){ return '<option'+(f.tipo===t?' selected':'')+'>'+esc(t)+'</option>'; }).join('')+'</select></div>'+
+      '<div><label for="bes">Estado</label><select id="bes"><option value="">Todos</option><option value="__det"'+(f.estado==='__det'?' selected':'')+'>Detenidos (fuera de servicio o en reparación)</option>'+d.estados.map(function(t){ return '<option'+(f.estado===t?' selected':'')+'>'+esc(t)+'</option>'; }).join('')+'</select></div>'+
+      '<div style="flex:1;min-width:200px"><label for="bq">Buscar</label><input id="bq" placeholder="Código, nombre, dominio, sector" value="'+esc(f.q)+'"></div>'+
+      '<button class="prim chico" onclick="editarEquipo(null)">+ Nuevo bien o inmueble</button></div><div id="eqres" class="dato" style="color:var(--gris);margin-bottom:6px"></div><div class="scroll" id="eqtabla"></div>';
+    $('bti').onchange = $('bes').onchange = filtrarEq; $('bq').oninput = filtrarEq;
+    filtrarEq();
+  });
+}
+function filtrarEq(){
+  var f = T.fe; f.tipo=$('bti').value; f.estado=$('bes').value; f.q=$('bq').value;
+  var q = f.q.toLowerCase().trim();
+  var l = T.eq.equipos.filter(function(e){
+    if (f.tipo && e.tipo!==f.tipo) return false;
+    if (f.estado==='__det'){ if (['Fuera de servicio','En reparación externa'].indexOf(e.estado)<0) return false; }
+    else if (f.estado && e.estado!==f.estado) return false;
+    if (q && [e.codigo,e.nombre,e.dominio,e.marca,e.sector].join(' ').toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  $('eqres').textContent = l.length+' de '+T.eq.equipos.length;
+  $('eqtabla').innerHTML = '<table class="tabla"><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Estado</th><th>Checklist</th><th>Contador</th><th class="num">Última lectura</th><th class="num">OT</th></tr>'+
+    (l.map(function(e,i){
+      return '<tr class="clic" onclick="editarEquipo(\''+esc(e.codigo).replace(/'/g,"\\'")+'\')"><td><b>'+esc(e.codigo)+'</b></td><td>'+esc(e.nombre)+'</td><td>'+esc(e.tipo)+'</td>'+
+        '<td><span class="est '+esc(e.estado.split(' ')[0])+'">'+esc(e.estado)+'</span></td><td>'+esc(e.checklist||'—')+'</td><td>'+esc(e.unidad)+'</td>'+
+        '<td class="num">'+esc(e.lectura)+'</td><td class="num">'+e.ots+'</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="vacio">Sin resultados.</td></tr>')+'</table>';
+}
+function editarEquipo(cod){
+  var e = cod ? T.eq.equipos.filter(function(x){ return x.codigo===cod; })[0] : { codigo:'', nombre:'', tipo:'', marca:'', dominio:'', anio:'', sector:'', criticidad:'', unidad:'Sin contador', estado:'Operativo', checklist:'', observaciones:'' };
+  var nuevo = !cod;
+  var opt = function(lista, v){ return lista.map(function(x){ var val = Array.isArray(x)?x[0]:x, txt = Array.isArray(x)?x[1]:x; return '<option value="'+esc(val)+'"'+(val===v?' selected':'')+'>'+esc(txt)+'</option>'; }).join(''); };
+  var campo = function(id, lab, v, extra){ return '<div><label for="'+id+'">'+lab+'</label><input id="'+id+'" value="'+esc(v)+'" '+(extra||'')+'></div>'; };
+  modal('<h2 style="margin:0 0 6px">'+(nuevo?'Nuevo bien o inmueble':esc(e.codigo)+' · '+esc(e.nombre))+'</h2>'+
+    (nuevo?'':'<div class="dato" style="color:var(--gris)">'+e.ots+' OT registradas'+(e.lectura?' · Última lectura '+esc(e.lectura)+' ('+esc(e.fechaLectura)+')':'')+'</div>')+
+    '<div class="grid2">'+
+    campo('ecod','Código (lo que lleva el QR)',e.codigo,nuevo?'placeholder="Ej.: AF123BC, MYE-31, Oficina Compras"':'readonly style="background:#F1F3F5"')+
+    campo('enom','Nombre',e.nombre)+
+    '<div><label for="etip">Tipo</label><input id="etip" list="ltipos" value="'+esc(e.tipo)+'"><datalist id="ltipos">'+T.eq.tipos.concat(T.eq.tipos.indexOf('Inmueble')<0?['Inmueble']:[]).map(function(t){ return '<option value="'+esc(t)+'">'; }).join('')+'</datalist></div>'+
+    '<div><label for="eest">Estado</label><select id="eest">'+opt(T.eq.estados,e.estado)+'</select></div>'+
+    campo('emar','Marca / modelo',e.marca)+campo('edom','Dominio / N° de serie',e.dominio)+campo('eani','Año',e.anio,'inputmode="numeric"')+campo('esec','Sector / unidad de negocio',e.sector)+
+    '<div><label for="ecri">Criticidad</label><select id="ecri">'+opt([['','Sin definir'],'Alta','Media','Baja'],e.criticidad)+'</select></div>'+
+    '<div><label for="euni">Contador</label><select id="euni">'+opt([['Km','Kilómetros'],['Horas','Horas de uso'],['Sin contador','Sin contador']],e.unidad||'Sin contador')+'</select></div>'+
+    '<div><label for="ecl">Checklist del operario</label><select id="ecl">'+opt([['','Sin checklist']].concat(T.eq.plantillas),e.checklist)+'</select></div>'+
+    '</div><label for="eobs">Observaciones</label><textarea id="eobs">'+esc(e.observaciones)+'</textarea>'+
+    '<div class="acciones" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><button class="prim" onclick="guardarEquipo('+nuevo+')">Guardar</button>'+
+    (nuevo?'':(e.estado==='Inhabilitado'?'<button class="ok" onclick="habilitarBien(\''+esc(e.codigo).replace(/'/g,"\\'")+'\')">Habilitar</button>':(e.estado!=='Baja'?'<button class="sec" style="color:var(--rojo);border-color:var(--rojo)" onclick="inhabilitarBien(\''+esc(e.codigo).replace(/'/g,"\\'")+'\')">Inhabilitar</button>':'')))+
+    (nuevo?'':'<button class="sec" onclick="etiquetaQR(\''+esc(e.codigo).replace(/'/g,"\\'")+'\')">Imprimir QR</button><button class="sec" onclick="cerrarModal();$(\'app\').classList.remove(\'ancho\');nuevaOT(\''+esc(e.codigo).replace(/'/g,"\\'")+'\')">Nueva OT</button>')+
+    '<button class="sec" onclick="cerrarModal()">Cancelar</button></div>');
+}
+function inhabilitarBien(cod){
+  var hasta = new Date(); hasta.setMonth(hasta.getMonth()+1);
+  var h = hasta.getFullYear()+'-'+String(hasta.getMonth()+1).padStart(2,'0')+'-'+String(hasta.getDate()).padStart(2,'0');
+  modal('<h2 style="margin:0 0 6px">Inhabilitar '+esc(cod)+'</h2><div class="dato" style="color:var(--gris)">El bien deja de aparecer en la app (checklist, combustible, OT, plan) pero no se pierde: se vuelve a habilitar con un botón.</div>'+
+    '<label for="ihmo">Motivo <span class="requerido">*</span></label><input id="ihmo" placeholder="Ej.: sin uso por falta de obra, en espera de repuesto">'+
+    '<label for="ihha">Habilitar solo el día (opcional)</label><input id="ihha" type="date" value="'+h+'"><div class="dato" style="color:var(--gris)">Por defecto, un mes. Dejalo vacío para que quede inhabilitado hasta que lo habilites a mano.</div>'+
+    '<div class="acciones"><button class="prim" onclick="llamar(\'adminInhabilitar\', S.token, \''+esc(cod).replace(/'/g,"\\'")+'\', $(\'ihmo\').value, $(\'ihha\').value).then(function(t){ aviso(t); cerrarModal(); T.eq=null; tBienes(); })">Inhabilitar</button><button class="sec" onclick="cerrarModal()">Cancelar</button></div>');
+}
+function habilitarBien(cod){ llamar('adminHabilitar', S.token, cod).then(function(t){ aviso(t); cerrarModal(); T.eq=null; tBienes(); }); }
+function guardarEquipo(nuevo){
+  var e = { codigo:$('ecod').value.trim(), nombre:$('enom').value, tipo:$('etip').value, estado:$('eest').value, marca:$('emar').value, dominio:$('edom').value,
+    anio:$('eani').value, sector:$('esec').value, criticidad:$('ecri').value, unidad:$('euni').value, checklist:$('ecl').value, observaciones:$('eobs').value };
+  llamar('adminGuardarEquipo', S.token, e, nuevo).then(function(t){ aviso(t); cerrarModal(); T.eq=null; tBienes(); });
+}
+function etiquetaQR(cod){
+  var e = T.eq.equipos.filter(function(x){ return x.codigo===cod; })[0];
+  var url = (T.eq.url || URL_APP) + '?eq=' + encodeURIComponent(cod);
+  modal('<div id="imprimir"><div class="etq"><div class="h">SISTEMA DE MANTENIMIENTO · CDS</div><div id="qrbox"></div>'+
+    '<div style="font-size:18px;font-weight:700">'+esc(cod)+'</div>'+(e.nombre!==cod?'<div style="font-size:11px;color:#4A5D70">'+esc(e.nombre)+'</div>':'')+
+    '<div style="font-size:11px;font-weight:700;color:#046AB3;margin-top:4px">'+(e.checklist?'Escaneá para hacer el checklist':'Mantenimiento: escaneá para cargar la OT')+'</div></div></div>'+
+    '<div class="acciones" style="grid-template-columns:1fr 1fr"><button class="prim" onclick="window.print()">Imprimir</button><button class="sec" onclick="cerrarModal()">Cerrar</button></div>');
+  try { new QRCode($('qrbox'), { text:url, width:170, height:170, correctLevel: QRCode.CorrectLevel.M }); }
+  catch(err){ $('qrbox').textContent = 'No se pudo generar el QR (sin conexión).'; }
+}
+
+/* ---------- Checklists: registros del día y formularios ---------- */
+function tItems(){
+  $('tb').innerHTML = '<div class="subtabs"><button class="'+(T.cv==='registros'?'act':'')+'" onclick="T.cv=\'registros\';tItems()">Checklists realizados</button>'+
+    '<button class="'+(T.cv==='mediodia'?'act':'')+'" onclick="T.cv=\'mediodia\';tItems()">Planificación medio día</button>'+
+    '<button class="'+(T.cv==='formularios'?'act':'')+'" onclick="T.cv=\'formularios\';tItems()">Formularios y controles</button></div><div id="tbc"></div>';
+  if (T.cv==='formularios') tFormularios(); else if (T.cv==='mediodia') tMedioDia(); else tRegistros();
+}
+function tRegistros(){
+  var c = T.cf; if (!c.dia) c.dia = ahora().slice(0,10);
+  var cargar = (T.cl && T.cl.dia===c.dia) ? Promise.resolve(T.cl) : llamar('adminChecklists', S.token, c.dia);
+  cargar.then(function(d){
+    T.cl = d;
+    $('tbc').innerHTML = '<div class="barra"><div><label for="cdia">Día</label><input id="cdia" type="date" value="'+esc(c.dia)+'" onchange="T.cf.dia=this.value;tRegistros()"></div>'+
+      '<div><label for="cres">Resultado</label><select id="cres">'+[['','Todos'],['Habilitado','Habilitado'],['Habilitado con observaciones','Con observaciones'],['No habilitado','No habilitado']].map(function(x){ return '<option value="'+x[0]+'"'+(c.resultado===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select></div>'+
+      '<div style="flex:1;min-width:200px"><label for="cq">Buscar</label><input id="cq" placeholder="Equipo, operador, falla" value="'+esc(c.q)+'"></div>'+
+      '<button class="sec chico" onclick="T.cl=null;tRegistros()">Actualizar</button></div>'+
+      '<div class="paneles" style="grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr)"><div><div id="clres" class="dato" style="color:var(--gris);margin-bottom:6px"></div><div class="scroll" id="cltabla"></div></div>'+
+      '<div class="panel"><h4>Sin checklist este día <span class="sub">· '+d.faltan.length+' de '+(d.faltan.length+d.hechos)+' equipos</span></h4>'+
+      (d.faltan.length ? '<div class="chips">'+d.faltan.map(function(x){ return '<span title="'+esc(x.nombre)+'">'+esc(x.codigo)+'</span>'; }).join('')+'</div>' : '<div class="dato">Todos los equipos tienen su checklist.</div>')+'</div></div>';
+    $('cres').onchange = filtrarCl; $('cq').oninput = filtrarCl;
+    filtrarCl();
+  });
+}
+function filtrarCl(){
+  var c = T.cf; c.resultado = $('cres').value; c.q = $('cq').value;
+  var q = c.q.toLowerCase().trim();
+  var l = T.cl.registros.filter(function(r){
+    if (c.resultado && r.resultado!==c.resultado) return false;
+    if (q && [r.codigo,r.equipo,r.operador,r.detalle,r.observaciones,r.ot].join(' ').toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  $('clres').innerHTML = '<b>'+l.length+' checklists</b>';
+  $('cltabla').innerHTML = '<table class="tabla"><tr><th>N°</th><th>Hora</th><th>Equipo</th><th>Operador</th><th>Resultado</th><th class="num">En NO</th><th>OT</th></tr>'+
+    (l.map(function(r){
+      var cl = r.resultado==='No habilitado' ? 'No' : (r.resultado==='Habilitado' ? 'Operativo' : 'Abierta');
+      return '<tr class="clic" onclick="verCl(\''+esc(r.numero)+'\')"><td style="white-space:nowrap"><b>'+esc(r.numero)+'</b></td><td>'+esc(r.fecha.slice(-5))+'</td><td><b>'+esc(r.codigo)+'</b> '+esc(r.equipo)+'</td>'+
+        '<td>'+esc(r.operador)+'</td><td><span class="est '+cl+'">'+esc(r.resultado)+'</span></td><td class="num">'+(r.fallas||'')+'</td><td style="white-space:nowrap">'+esc(r.ot)+'</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="vacio">No hay checklists con esos filtros.</td></tr>')+'</table>';
+}
+function verCl(n){
+  var r = T.cl.registros.filter(function(x){ return x.numero===n; })[0]; if (!r) return;
+  modal('<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">'+esc(r.numero)+' · '+esc(r.codigo)+'</h2><span class="est '+(r.resultado==='No habilitado'?'No':(r.resultado==='Habilitado'?'Operativo':'Abierta'))+'">'+esc(r.resultado)+'</span></div>'+
+    '<div class="dato" style="margin-top:8px">'+esc(r.equipo)+' · Formulario '+esc(r.plantilla)+'</div>'+
+    '<div class="dato">'+esc(r.operador)+' · '+esc(r.fecha)+(r.lectura?' · Lectura '+esc(r.lectura):'')+'</div>'+
+    (r.detalle?'<h3>Controles en NO</h3><div class="dato" style="white-space:pre-wrap">'+esc(r.detalle)+'</div>':'<h3>Controles</h3><div class="dato">Todos OK o no aplicables.</div>')+
+    (r.observaciones?'<h3>Observaciones</h3><div class="dato" style="white-space:pre-wrap">'+esc(r.observaciones)+'</div>':'')+
+    (r.foto?'<div class="dato" style="margin-top:8px">'+linkFoto(r.foto,'📷 Ver foto')+'</div>':'')+
+    '<div class="acciones" style="grid-template-columns:1fr 1fr">'+(r.ot?'<button class="prim" onclick="cerrarModal();verOT(\''+esc(r.ot)+'\')">Ver '+esc(r.ot)+'</button>':'<span></span>')+
+    '<button class="sec" onclick="cerrarModal()">Cerrar ventana</button></div>');
+}
+function tFormularios(){
+  var cargar = T.it ? Promise.resolve(T.it) : llamar('adminItems', S.token);
+  cargar.then(function(d){
+    T.it = d; if (!T.pl) T.pl = d.plantillas[0].nombre;
+    var its = d.items.filter(function(x){ return x.plantilla===T.pl; }).sort(function(a,b){ return a.orden-b.orden; });
+    var grupos = []; its.forEach(function(x){ if (grupos.indexOf(x.grupo)<0) grupos.push(x.grupo); });
+    var act = its.filter(function(x){ return x.activo; }).length, cri = its.filter(function(x){ return x.activo && x.critico; }).length;
+    $('tbc').innerHTML = '<div class="barra"><div><label for="ipl">Formulario</label><select id="ipl" onchange="T.pl=this.value;tItems()">'+
+      d.plantillas.map(function(p){ return '<option value="'+esc(p.nombre)+'"'+(p.nombre===T.pl?' selected':'')+'>'+esc(p.nombre)+' ('+p.equipos+' equipos)</option>'; }).join('')+'</select></div>'+
+      '<span class="dato" style="color:var(--gris)">'+act+' controles activos · '+cri+' críticos. Un control <b>crítico</b> en NO deja el equipo fuera de servicio y abre una OT con prioridad alta.</span></div>'+
+      '<div class="scroll"><table class="tabla"><tr><th>Grupo</th><th>Control</th><th>Crítico</th><th>Activo</th><th></th></tr>'+
+      its.map(function(x){
+        return '<tr'+(x.activo?'':' style="opacity:.55"')+'><td><input id="ig'+x.fila+'" value="'+esc(x.grupo)+'" style="min-width:140px" oninput="$(\'is'+x.fila+'\').disabled=false"></td>'+
+          '<td><input id="ii'+x.fila+'" value="'+esc(x.item)+'" style="min-width:260px" oninput="$(\'is'+x.fila+'\').disabled=false"></td>'+
+          '<td><input type="checkbox" id="ic'+x.fila+'" style="width:22px;height:22px" '+(x.critico?'checked':'')+' onchange="guardarItem('+x.fila+')"></td>'+
+          '<td><input type="checkbox" id="ia'+x.fila+'" style="width:22px;height:22px" '+(x.activo?'checked':'')+' onchange="guardarItem('+x.fila+')"></td>'+
+          '<td><button class="prim chico" id="is'+x.fila+'" disabled onclick="guardarItem('+x.fila+')">Guardar</button></td></tr>';
+      }).join('')+'</table></div>'+
+      '<div class="panel" style="margin-top:12px"><h4>Agregar control a "'+esc(T.pl)+'"</h4><div class="barra">'+
+      '<div><label for="ngr">Grupo</label><input id="ngr" list="lgr"><datalist id="lgr">'+grupos.map(function(g){ return '<option value="'+esc(g)+'">'; }).join('')+'</datalist></div>'+
+      '<div style="flex:1;min-width:240px"><label for="nit">Control</label><input id="nit" placeholder="Ej.: Licencia de conducir vigente"></div>'+
+      '<label class="check" style="margin:0 0 12px"><input type="checkbox" id="ncr"> Crítico</label>'+
+      '<button class="prim chico" onclick="agregarItem()">Agregar</button></div></div>';
+  });
+}
+function guardarItem(fila){
+  var it = { fila:fila, plantilla:T.pl, grupo:$('ig'+fila).value, item:$('ii'+fila).value, critico:$('ic'+fila).checked, activo:$('ia'+fila).checked };
+  llamar('adminGuardarItem', S.token, it).then(function(t){ aviso(t); T.it=null; tItems(); });
+}
+function agregarItem(){
+  var it = { plantilla:T.pl, grupo:$('ngr').value, item:$('nit').value, critico:$('ncr').checked, activo:true };
+  llamar('adminGuardarItem', S.token, it).then(function(t){ aviso(t); T.it=null; tItems(); });
+}
+
+/* =================== ETAPA 2: combustible, services, consumos =================== */
+var SIN_COMBUSTIBLE = ['Semirremolque','Inmueble'];
+function cargaCombustible(e){ return e && SIN_COMBUSTIBLE.indexOf(e.tipo) < 0 && !/^(Oficina|Baño|Cocina|Taller|Pañol|Predio|Iluminación)/.test(e.codigo); }
+function opcionesDe(lista, sel){ return lista.map(function(o){ var v=Array.isArray(o)?o[0]:o, t=Array.isArray(o)?o[1]:o; return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(t)+'</option>'; }).join(''); }
+function opcionesFiltradas(filtro, selCod, vacio){
+  var grupos = {};
+  S.equipos.filter(filtro).forEach(function(e){ (grupos[e.tipo||'Otros'] = grupos[e.tipo||'Otros'] || []).push(e); });
+  return '<option value="">'+esc(vacio||'Elegí el equipo')+'</option>' + Object.keys(grupos).sort().map(function(g){
+    return '<optgroup label="'+esc(g)+'">' + grupos[g].map(function(e){ return '<option value="'+esc(e.codigo)+'"'+(e.codigo===selCod?' selected':'')+'>'+esc(e.codigo)+' · '+esc(e.nombre)+'</option>'; }).join('') + '</optgroup>';
+  }).join('');
+}
+
+/* ---------- Carga de combustible ---------- */
+function nuevaCarga(cod){
+  S.cb = { confirmar:false };
+  $('app').innerHTML = '<h2>Carga de combustible</h2><div class="tarjeta">'+
+    '<label for="cbeq">Equipo</label><select id="cbeq" onchange="cargaEquipo()">'+opcionesFiltradas(cargaCombustible, cod||'')+'</select>'+
+    '<div id="cblec"></div>'+
+    '<div class="fila"><div><label for="cblit">Litros cargados <span class="requerido">*</span></label><input id="cblit" inputmode="decimal" placeholder="Ej.: 65,5"></div>'+
+    '<div><label for="cbfec">Fecha y hora</label><input id="cbfec" type="datetime-local" value="'+ahora()+'"></div></div>'+
+    '<div class="fila"><div><label for="cbtip">Combustible</label><select id="cbtip">'+opcionesDe(['Gasoil','Gasoil premium','Nafta','Nafta premium'],'Gasoil')+'</select></div>'+
+    '<div><label for="cblug">Dónde se cargó</label><select id="cblug">'+opcionesDe(['Surtidor propio','Estación de servicio'],'Surtidor propio')+'</select></div></div>'+
+    '<label for="cbf1">Foto del surtidor o del ticket <span class="requerido">*</span></label><input id="cbf1" type="file" accept="image/*" capture="environment">'+
+    '<label for="cbf2">Foto del tablero (km u horas)</label><input id="cbf2" type="file" accept="image/*" capture="environment">'+
+    '<label for="cbobs">Observaciones</label><textarea id="cbobs" style="min-height:60px"></textarea>'+
+    '<div class="acciones"><button class="prim" onclick="guardarCarga()">Guardar carga</button><button class="sec" onclick="listado()">Volver</button></div></div>'+
+    '<h3>Últimas cargas</h3><div id="cbult" class="tarjeta" style="padding:4px 14px"><div class="vacio" style="padding:10px">Cargando…</div></div>';
+  cargaEquipo();
+  google.script.run.withSuccessHandler(function(l){
+    if (!$('cbult')) return;
+    $('cbult').innerHTML = l.length ? l.map(function(c){ return '<div class="cl"><span><b>'+esc(c.codigo)+'</b> · '+esc(c.fecha)+(c.lectura?' · '+esc(c.lectura):'')+'</span><span style="white-space:nowrap"><b>'+esc(fmtN(c.litros))+' L</b>'+(c.rendimiento?' · '+esc(c.rendimiento.replace('.',',')):'')+'</span></div>'; }).join('') : '<div class="vacio" style="padding:10px">Todavía no hay cargas.</div>';
+  }).withFailureHandler(function(){}).misCargas(S.token);
+}
+function cargaEquipo(){
+  var e = S.equipos.filter(function(x){ return x.codigo===$('cbeq').value; })[0];
+  S.cb.confirmar = false;
+  $('cblec').innerHTML = e && (e.unidad==='Km' || e.unidad==='Horas') ?
+    '<label for="cbl">Lectura actual ('+(e.unidad==='Km'?'km':'horas')+') <span class="requerido">*</span></label><input id="cbl" inputmode="decimal" placeholder="'+(e.lectura?'Última registrada: '+esc(e.lectura):'')+'">' : '';
+}
+function guardarCarga(){
+  var cod = $('cbeq').value, lit = $('cblit').value;
+  if (!cod){ aviso('Elegí el equipo.','err'); return; }
+  if (!lit.trim()){ aviso('Indicá los litros cargados.','err'); return; }
+  if ($('cbl') && !$('cbl').value.trim()){ aviso('Cargá la lectura del equipo.','err'); return; }
+  if (!($('cbf1').files && $('cbf1').files[0])){ aviso('Sacá la foto del surtidor o del ticket.','err'); return; }
+  Promise.all([leerFoto('cbf1'), leerFoto('cbf2')]).then(function(f){
+    var d = { codigo:cod, litros:lit, lectura:$('cbl')?$('cbl').value:'', fecha:$('cbfec').value, combustible:$('cbtip').value, lugar:$('cblug').value,
+      observaciones:$('cbobs').value, foto1:f[0], foto2:f[1], confirmar:S.cb.confirmar };
+    cargando(true);
+    google.script.run.withSuccessHandler(function(r){
+      cargando(false);
+      $('app').innerHTML = '<div class="res Habilitado"><b>Carga registrada</b>'+esc(r.equipo)+'<br>'+esc(fmtN(r.litros))+' litros · '+esc(r.numero)+'</div>'+
+        (r.rendimiento?'<div class="tarjeta"><div class="dato">Rendimiento desde la carga anterior: <b>'+esc(fmtN(r.rendimiento))+' '+esc(r.unidadRend)+'</b></div></div>':'')+
+        '<div class="acciones"><button class="prim" onclick="refrescar()">Listo</button></div>';
+      window.scrollTo(0,0);
+    }).withFailureHandler(function(e){
+      cargando(false);
+      var t = ((e && e.message) || String(e)).replace(/^Error:\s*/,'');
+      if (t.indexOf('SESION_VENCIDA')>=0){ aviso('La sesión venció. Ingresá de nuevo.','err'); salir(); return; }
+      if (t.indexOf('LECTURA_MENOR:')>=0){ S.cb.confirmar = true; aviso('La lectura es menor a la última registrada ('+t.split(':')[1]+'). Revisala; si está bien, tocá "Guardar carga" otra vez.','err'); $('cbl').focus(); return; }
+      aviso(t,'err');
+    }).guardarCombustible(S.token, d);
+  });
+}
+
+/* ---------- Neumáticos y consumibles ---------- */
+function nuevoConsumo(cod){
+  $('app').innerHTML = '<h2>Neumático o consumible</h2><div class="dato" style="color:var(--gris);margin-bottom:10px">Para lo que se usa fuera de una OT (cambio de neumático, aceite agregado, grasa, etc.). Lo que se usa en una OT se carga en la OT.</div><div class="tarjeta">'+
+    '<label for="coeq">Equipo</label><select id="coeq">'+opcionesFiltradas(function(){ return true; }, cod||'')+'</select>'+
+    '<label for="cocat">Categoría</label><select id="cocat" onchange="$(\'coneu\').classList.toggle(\'oculto\',this.value!==\'Neumático\')">'+opcionesDe(CATEGORIAS,'Neumático')+'</select>'+
+    '<div id="coneu"><div class="fila"><div><label for="copos">Posición</label><select id="copos">'+opcionesDe(['','Delantera izquierda','Delantera derecha','Trasera izquierda','Trasera derecha','Trasera izq. exterior','Trasera izq. interior','Trasera der. exterior','Trasera der. interior','Eje 1','Eje 2','Eje 3','Auxilio','Otra'],'')+'</select></div>'+
+    '<div><label for="comot">Motivo</label><select id="comot">'+opcionesDe(['Desgaste','Pinchadura / rotura','Rotación','Reparación','Otro'],'Desgaste')+'</select></div></div></div>'+
+    '<label for="codes">Descripción</label><input id="codes" placeholder="Ej.: Cubierta 295/80 R22.5, aceite 15W40">'+
+    '<div class="fila" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr)"><div><label for="cons">Código NetSuite</label><input id="cons"></div>'+
+    '<div><label for="cocan">Cantidad</label><input id="cocan" inputmode="decimal" value="1"></div>'+
+    '<div><label for="couni">Unidad</label><select id="couni">'+opcionesDe(UNIDADES,'Unidad')+'</select></div></div>'+
+    '<div class="fila"><div><label for="colec">Lectura (km u horas)</label><input id="colec" inputmode="decimal"></div><div><label for="cofec">Fecha y hora</label><input id="cofec" type="datetime-local" value="'+ahora()+'"></div></div>'+
+    '<label for="cootx">OT relacionada (opcional)</label><select id="cootx"><option value="">Ninguna</option>'+S.ots.map(function(o){ return '<option value="'+esc(o.numero)+'">'+esc(o.numero)+' · '+esc(o.equipo)+'</option>'; }).join('')+'</select>'+
+    '<label for="coobs">Observaciones</label><textarea id="coobs" style="min-height:60px"></textarea>'+
+    '<div class="acciones"><button class="prim" onclick="guardarConsumoUI()">Guardar</button><button class="sec" onclick="listado()">Volver</button></div></div>';
+}
+function guardarConsumoUI(){
+  var d = { codigo:$('coeq').value, categoria:$('cocat').value, posicion:$('cocat').value==='Neumático'?$('copos').value:'', motivo:$('cocat').value==='Neumático'?$('comot').value:'',
+    descripcion:$('codes').value, codigoNS:$('cons').value, cantidad:$('cocan').value, unidad:$('couni').value, lectura:$('colec').value, fecha:$('cofec').value,
+    ot:$('cootx').value, observaciones:$('coobs').value };
+  llamar('guardarConsumo', S.token, d).then(function(t){ aviso(t); refrescar(); }).catch(function(){});
+}
+
+/* ---------- Services preventivos (celular) ---------- */
+function textoVence(x){
+  if (x.estado==='Sin contador') return 'El equipo no tiene contador';
+  if (x.estado==='Sin lectura') return 'Falta la lectura del equipo';
+  var e = x.estimado ? ' (estimado: falta el último service)' : '';
+  if (x.unidad==='km' || x.unidad==='h'){
+    var r = Number(x.restante), u = x.unidad;
+    return (r<=0 ? 'Pasado por '+fmtN(-r)+' '+u : 'Faltan '+fmtN(r)+' '+u) + (x.fecha && r>0 ? ' · aprox. '+fechaCorta(x.fecha) : '') + e;
+  }
+  var d = Number(x.restanteDias);
+  return (d<0 ? 'Venció hace '+(-d)+' días' : (d===0 ? 'Vence hoy' : 'Vence en '+d+' días'))+' · '+fechaCorta(x.fecha)+e;
+}
+function fechaCorta(iso){ return iso ? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : ''; }
+function preventivos(){
+  llamar('planPreventivo', S.token).then(function(d){ S.pv = d.items.filter(function(x){ return x.calendario; }); S.pvf = S.pvf || 'pend'; pintarPrev(); });
+}
+function pintarPrev(){
+  var orden = { 'Vencido':0, 'Próximo':1, 'Al día':2, 'Sin lectura':3, 'Sin contador':4 };
+  $('app').innerHTML = '<h2>Services preventivos</h2>'+
+    '<div class="subtabs"><button class="'+(S.pvf==='pend'?'act':'')+'" onclick="S.pvf=\'pend\';pintarPrev()">Vencidos y próximos</button><button class="'+(S.pvf==='todos'?'act':'')+'" onclick="S.pvf=\'todos\';pintarPrev()">Todos</button></div>'+
+    '<input id="pvq" placeholder="Buscar equipo o service" oninput="filtrarPrev()"><div id="pvl" style="margin-top:10px"></div>'+
+    '<div class="acciones"><button class="sec" onclick="listado()">Volver</button></div>';
+  S.pv.sort(function(a,b){ return (orden[a.estado]-orden[b.estado]) || String(a.fecha||'9').localeCompare(String(b.fecha||'9')); });
+  filtrarPrev();
+}
+function filtrarPrev(){
+  var q = ($('pvq').value||'').toLowerCase();
+  var l = S.pv.filter(function(x){ return (S.pvf==='todos' || x.estado==='Vencido' || x.estado==='Próximo') && (!q || (x.codigo+' '+x.equipo+' '+x.servicio).toLowerCase().indexOf(q)>=0); });
+  $('pvl').innerHTML = l.length ? l.slice(0,150).map(function(x){
+    return '<button class="ot" onclick="verServicio(\''+esc(x.codigo)+'\',\''+esc(x.id)+'\')"><div class="l1"><span>'+esc(x.codigo)+' · '+esc(x.servicio)+'</span><span class="est '+esc(x.estado.split(' ')[0])+'">'+esc(x.estado)+'</span></div>'+
+      '<div class="l2">'+esc(x.equipo)+'</div><div class="l2">'+esc(textoVence(x))+'</div>'+(x.ot?'<div class="l2"><b>'+esc(x.ot.numero)+' '+esc(x.ot.estado)+(x.ot.asignado?' · '+esc(x.ot.asignado):'')+'</b></div>':'')+'</button>';
+  }).join('') : '<div class="vacio">'+(S.pvf==='pend'?'No hay services vencidos ni próximos.':'Sin resultados.')+'</div>';
+}
+function verServicio(cod, id){
+  var x = (S.pv||[]).concat(P.items||[]).filter(function(i){ return i.codigo===cod && i.id===id; })[0];
+  llamar('detalleServicio', S.token, cod, id).then(function(d){
+    var admin = S.usuario.rol==='Administrador' && $('app').classList.contains('ancho');
+    modal('<h2 style="margin:0 0 4px">'+esc(cod)+' · '+esc(d.servicio.nombre)+'</h2>'+
+      (x?'<div class="dato">'+esc(x.equipo)+' · <span class="est '+esc(x.estado.split(' ')[0])+'">'+esc(x.estado)+'</span></div><div class="dato">'+esc(textoVence(x))+'</div>'+
+        '<div class="dato" style="color:var(--gris)">Último service: '+(x.ultimoFecha?esc(fechaCorta(x.ultimoFecha))+(x.ultimaLectura!==''?' · '+esc(fmtN(x.ultimaLectura))+' '+esc(x.unidad):''):'sin cargar')+
+        (x.lecturaActual!==''?' · Lectura actual: '+esc(fmtN(x.lecturaActual)):'')+(x.ritmo?' · Uso promedio: '+esc(fmtN(x.ritmo))+' '+esc(x.unidad)+'/día':'')+'</div>':'')+
+      '<h3>Tareas ('+d.tareas.length+')</h3><div style="max-height:260px;overflow:auto">'+d.tareas.map(function(t){ return '<div class="cl"><span>'+esc(t.tarea)+(t.detalle?' · <span style="color:var(--gris)">'+esc(t.detalle)+'</span>':'')+'</span><span style="white-space:nowrap">'+esc(t.cantidad?t.cantidad+' '+t.um:'')+'</span></div>'; }).join('')+'</div>'+
+      '<h3>Kit de repuestos ('+d.kit.length+')</h3>'+(d.kit.length?d.kit.map(function(k){ return '<div class="cl"><span>'+esc(k.descripcion)+(k.codigo?' · <b>'+esc(k.codigo)+'</b>':' · <span style="color:var(--ambar)">sin código NetSuite</span>')+'</span><span style="white-space:nowrap">'+esc(fmtN(k.cantidad))+' '+esc(k.unidad)+'</span></div>'; }).join(''):'<div class="dato">Este service no lleva repuestos.</div>')+
+      (admin && x?'<h3>Cargar último service realizado</h3><div class="barra"><div><label for="usf">Fecha</label><input id="usf" type="date" value="'+esc(x.ultimoFecha||'')+'"></div>'+
+        ((x.unidad==='km'||x.unidad==='h')?'<div><label for="usl">Lectura ('+esc(x.unidad)+')</label><input id="usl" inputmode="decimal" value="'+esc(x.ultimaLectura)+'"></div>':'')+
+        '<button class="prim chico" onclick="guardarUltimo(\''+esc(cod)+'\',\''+esc(id)+'\')">Guardar</button></div><div class="dato" style="color:var(--gris)">Pone al día también los services menores que entran en este.</div>':'')+
+      (admin && x && x.ot ? '<h3>'+esc(x.ot.numero)+' · '+(x.ot.asignado?'asignada a '+esc(x.ot.asignado):'<span style="color:var(--ambar)">sin asignar</span>')+'</h3><div class="barra"><div style="flex:1"><label for="sasig">Asignar a</label><select id="sasig"><option value="">Sin asignar</option>'+
+        S.tecnicos.map(function(t){ return '<option value="'+esc(t.nombre)+'"'+(t.nombre===x.ot.asignado?' selected':'')+'>'+esc(tecLbl(t))+'</option>'; }).join('')+'</select></div>'+
+        '<button class="prim chico" onclick="asignarDesdePlan(\''+esc(x.ot.numero)+'\')">Guardar</button></div>' : '')+
+      '<div class="acciones" style="grid-template-columns:1fr 1fr">'+
+      (x && x.ot ? '<button class="prim" onclick="cerrarModal();$(\'app\').classList.remove(\'ancho\');abrirOT(\''+esc(x.ot.numero)+'\')">Abrir '+esc(x.ot.numero)+'</button>' :
+        '<button class="prim" onclick="otPreventiva(\''+esc(cod)+'\',\''+esc(id)+'\')">Abrir OT con el kit</button>')+
+      '<button class="sec" onclick="cerrarModal()">Cerrar ventana</button></div>');
+  });
+}
+function asignarDesdePlan(n){
+  asignarOT(n, $('sasig').value, function(){ P.items=null; tPlan(); });
+}
+function otPreventiva(cod, id){
+  llamar('generarOTPreventiva', S.token, cod, id).then(function(t){ aviso(t); cerrarModal(); if ($('app').classList.contains('ancho')){ P.items=null; T.ots=null; tPlan(); } else preventivos(); });
+}
+function guardarUltimo(cod, id){
+  llamar('adminRegistrarService', S.token, cod, id, $('usf').value, $('usl')?$('usl').value:'').then(function(t){ aviso(t); cerrarModal(); P.items=null; tPlan(); });
+}
+
+/* ---------- Tablero: Plan preventivo ---------- */
+var P = { sv:'calendario', vista:'semana', ref:'', items:null, f:{ q:'', estado:'', plan:'' }, adm:null, plan:'', serv:'' };
+function tPlan(){
+  $('tb').innerHTML = '<div class="subtabs"><button class="'+(P.sv==='calendario'?'act':'')+'" onclick="P.sv=\'calendario\';tPlan()">Calendario</button>'+
+    '<button class="'+(P.sv==='estado'?'act':'')+'" onclick="P.sv=\'estado\';tPlan()">Estado por equipo</button>'+
+    '<button class="'+(P.sv==='kits'?'act':'')+'" onclick="P.sv=\'kits\';tPlan()">Services y kits</button></div><div id="tbp"></div>';
+  if (P.sv==='kits') return tKits();
+  var cargar = P.items ? Promise.resolve(P.items) : llamar('planPreventivo', S.token).then(function(d){ return d.items; });
+  cargar.then(function(items){ P.items = items; if (P.sv==='estado') tEstadoPlan(); else tCalendario(); });
+}
+function isoDia(d){ var m=d.getMonth()+1, x=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x; }
+function deIso(s){ return new Date(Number(s.slice(0,4)), Number(s.slice(5,7))-1, Number(s.slice(8,10))); }
+function eventos(desde, hasta){
+  var hoy = ahora().slice(0,10), ev = [];
+  P.items.forEach(function(x){
+    if (!x.calendario || !x.fecha) return;
+    var paso = null;
+    if (x.unidad==='meses') paso = { m:x.cada }; else if (x.unidad==='días') paso = { d:x.cada }; else if (x.ritmo>0) paso = { d:Math.max(1, Math.round(x.cada/x.ritmo)) };
+    var f = deIso(x.fecha < hoy ? hoy : x.fecha), n = 0, primera = true;
+    while (n < 60 && isoDia(f) <= hasta){
+      if (isoDia(f) >= desde) ev.push({ dia:isoDia(f), x:x, primera:primera });
+      if (!paso) break;
+      f = paso.m ? new Date(f.getFullYear(), f.getMonth()+paso.m, f.getDate()) : new Date(f.getFullYear(), f.getMonth(), f.getDate()+paso.d);
+      primera = false; n++;
+    }
+  });
+  return ev;
+}
+function claseEv(e){ if (!e.primera) return 'dia'; if (e.x.ot) return e.x.ot.asignado ? 'conot' : 'sinasig'; return e.x.estado==='Vencido' ? 'Vencido' : (e.x.estado==='Próximo' ? 'Próximo' : 'dia'); }
+function chipEv(e){ return '<button class="ev '+claseEv(e)+'" title="'+esc(e.x.codigo+' · '+e.x.equipo+' · '+e.x.servicio+(e.x.ot?' · '+e.x.ot.numero+(e.x.ot.asignado?' · asignada a '+e.x.ot.asignado:' · SIN ASIGNAR'):'')+(e.x.estimado?' (estimado)':''))+'" onclick="verServicio(\''+esc(e.x.codigo)+'\',\''+esc(e.x.id)+'\')">'+esc(e.x.codigo)+' · '+esc(e.x.servicio.replace(/^Service /,''))+(e.x.estimado?' *':'')+(e.primera&&e.x.ot&&e.x.ot.asignado?' · '+esc(e.x.ot.asignado.split(' ')[0]):'')+'</button>'; }
+function tCalendario(){
+  if (!P.ref) P.ref = ahora().slice(0,10);
+  var r = deIso(P.ref), hoy = ahora().slice(0,10), dias = [], ini, fin, tit;
+  var nombres = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'], meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  if (P.vista==='semana'){
+    ini = new Date(r.getFullYear(), r.getMonth(), r.getDate() - (r.getDay()+6)%7);
+    for (var i=0;i<7;i++) dias.push(new Date(ini.getFullYear(), ini.getMonth(), ini.getDate()+i));
+    tit = 'Semana del '+fechaCorta(isoDia(dias[0])).slice(0,5)+' al '+fechaCorta(isoDia(dias[6]));
+  } else {
+    var p1 = new Date(r.getFullYear(), r.getMonth(), 1); ini = new Date(p1.getFullYear(), p1.getMonth(), 1 - (p1.getDay()+6)%7);
+    for (var j=0;j<42;j++) dias.push(new Date(ini.getFullYear(), ini.getMonth(), ini.getDate()+j));
+    tit = meses[r.getMonth()].charAt(0).toUpperCase()+meses[r.getMonth()].slice(1)+' '+r.getFullYear();
+  }
+  var ev = eventos(isoDia(dias[0]), isoDia(dias[dias.length-1])), porDia = {};
+  ev.forEach(function(e){ (porDia[e.dia] = porDia[e.dia] || []).push(e); });
+  var orden = { Vencido:0, Próximo:1 };
+  Object.keys(porDia).forEach(function(k){ porDia[k].sort(function(a,b){ return ((a.primera?orden[a.x.estado]:3)||2) - ((b.primera?orden[b.x.estado]:3)||2) || a.x.codigo.localeCompare(b.x.codigo); }); });
+  var maxV = P.vista==='semana' ? 40 : 4;
+  var celdas = nombres.map(function(n){ return '<div class="ch">'+n+'</div>'; }).join('') + dias.map(function(d){
+    var k = isoDia(d), l = porDia[k] || [], fuera = P.vista==='mes' && d.getMonth()!==r.getMonth();
+    return '<div class="cd'+(fuera?' fuera':'')+(k===hoy?' hoy':'')+'"><div class="num">'+d.getDate()+(P.vista==='semana'?' · '+l.length+' services':'')+'</div>'+
+      l.slice(0,maxV).map(chipEv).join('')+(l.length>maxV?'<button class="ev mas" onclick="verDia(\''+k+'\')">+ '+(l.length-maxV)+' más</button>':'')+'</div>';
+  }).join('');
+  var sinFecha = P.items.filter(function(x){ return x.calendario && !x.fecha; });
+  var venc = P.items.filter(function(x){ return x.calendario && x.estado==='Vencido'; }).length, prox = P.items.filter(function(x){ return x.calendario && x.estado==='Próximo'; }).length;
+  var est = P.items.filter(function(x){ return x.calendario && x.estimado; }).length;
+  $('tbp').innerHTML = '<div class="barra"><div class="subtabs" style="margin:0"><button class="'+(P.vista==='semana'?'act':'')+'" onclick="P.vista=\'semana\';tCalendario()">Semanal</button><button class="'+(P.vista==='mes'?'act':'')+'" onclick="P.vista=\'mes\';tCalendario()">Mensual</button></div>'+
+    '<button class="sec chico" onclick="moverCal(-1)">←</button><b style="min-width:220px;text-align:center">'+esc(tit)+'</b><button class="sec chico" onclick="moverCal(1)">→</button>'+
+    '<button class="sec chico" onclick="P.ref=\'\';tCalendario()">Hoy</button><button class="sec chico" onclick="P.items=null;tPlan()">Actualizar</button>'+
+    '<span class="dato" style="color:var(--gris)"><b style="color:var(--rojo)">'+venc+' vencidos</b> · <b style="color:var(--ambar)">'+prox+' próximos</b></span></div>'+
+    '<div class="leyenda"><span><i style="background:#FBE3E1"></i>Vencido (se muestra hoy)</span><span><i style="background:#FDF0D5"></i>Próximo</span><span><i style="background:#FDF0D5;box-shadow:inset 3px 0 0 #7A4A00"></i>OT sin asignar</span><span><i style="background:#E3F1E8"></i>OT asignada</span><span><i style="background:#E6F0F8"></i>Programado</span><span>* estimado: falta cargar el último service ('+est+')</span></div>'+
+    '<div class="cal '+(P.vista==='semana'?'semana':'')+'">'+celdas+'</div>'+
+    '<div class="dato" style="color:var(--gris);margin-top:8px">Los services por km u horas se ubican en el calendario según el uso promedio de cada equipo (lecturas de checklist, combustible y OT de los últimos 90 días). '+
+    (sinFecha.length?'<b>'+sinFecha.length+' services sin fecha estimada</b> (falta la lectura o el uso promedio del equipo): se ven en "Estado por equipo".':'')+'</div>';
+}
+function moverCal(n){ var r = deIso(P.ref || ahora().slice(0,10)); P.ref = isoDia(P.vista==='semana' ? new Date(r.getFullYear(), r.getMonth(), r.getDate()+7*n) : new Date(r.getFullYear(), r.getMonth()+n, 1)); tCalendario(); }
+function verDia(k){
+  var l = eventos(k, k);
+  modal('<h2 style="margin:0 0 10px">Services del '+fechaCorta(k)+' ('+l.length+')</h2>'+l.map(chipEv).join('')+'<div class="acciones"><button class="sec" onclick="cerrarModal()">Cerrar ventana</button></div>');
+}
+function tEstadoPlan(){
+  var f = P.f, planes = {};
+  P.items.forEach(function(x){ planes[x.plan]=1; });
+  $('tbp').innerHTML = '<div class="barra">'+
+    '<div><label for="pes">Estado</label><select id="pes">'+opcionesDe([['','Todos'],['Vencido','Vencido'],['Próximo','Próximo'],['Al día','Al día'],['Sin lectura','Sin lectura'],['Sin contador','Sin contador'],['__est','Estimados (falta último service)'],['__ot','Con OT abierta']],f.estado)+'</select></div>'+
+    '<div><label for="ppl">Plan</label><select id="ppl"><option value="">Todos</option>'+opcionesDe(Object.keys(planes).sort(),f.plan)+'</select></div>'+
+    '<div style="flex:1;min-width:200px"><label for="pq">Buscar</label><input id="pq" placeholder="Equipo o service" value="'+esc(f.q)+'"></div>'+
+    '<button class="sec chico" onclick="P.items=null;tPlan()">Actualizar</button></div><div id="pres" class="dato" style="color:var(--gris);margin-bottom:6px"></div><div class="scroll" id="ptabla"></div>';
+  $('pes').onchange = $('ppl').onchange = filtrarPlan; $('pq').oninput = filtrarPlan;
+  filtrarPlan();
+}
+function filtrarPlan(){
+  var f = P.f; f.estado=$('pes').value; f.plan=$('ppl').value; f.q=$('pq').value;
+  var q = f.q.toLowerCase().trim(), orden = { 'Vencido':0, 'Próximo':1, 'Al día':2, 'Sin lectura':3, 'Sin contador':4 };
+  var l = P.items.filter(function(x){
+    if (f.estado==='__est'){ if (!x.estimado) return false; } else if (f.estado==='__ot'){ if (!x.ot) return false; } else if (f.estado && x.estado!==f.estado) return false;
+    if (f.plan && x.plan!==f.plan) return false;
+    if (q && (x.codigo+' '+x.equipo+' '+x.servicio).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  }).sort(function(a,b){ return (orden[a.estado]-orden[b.estado]) || a.codigo.localeCompare(b.codigo) || a.cada-b.cada; });
+  $('pres').innerHTML = '<b>'+l.length+' services</b> · Tocá una fila para ver tareas y kit, cargar el último service o abrir la OT.';
+  $('ptabla').innerHTML = '<table class="tabla"><tr><th>Equipo</th><th>Service</th><th>Último service</th><th class="num">Lectura actual</th><th>Próximo</th><th>Estado</th><th>OT</th></tr>'+
+    (l.slice(0,600).map(function(x){
+      var ult = x.ultimoFecha ? fechaCorta(x.ultimoFecha)+(x.ultimaLectura!==''?' · '+fmtN(x.ultimaLectura):'') : '<span style="color:var(--ambar)">sin cargar</span>';
+      var prox = (x.unidad==='km'||x.unidad==='h') ? (x.proxima?fmtN(x.proxima)+' '+x.unidad:'—')+(x.fecha?' · '+fechaCorta(x.fecha):'') : fechaCorta(x.fecha);
+      return '<tr class="clic" onclick="verServicio(\''+esc(x.codigo)+'\',\''+esc(x.id)+'\')"><td><b>'+esc(x.codigo)+'</b> '+esc(x.equipo)+'</td><td>'+esc(x.servicio)+(x.calendario?'':' <span class="dato" style="color:var(--gris)">(checklist)</span>')+'</td>'+
+        '<td>'+ult+'</td><td class="num">'+esc(x.lecturaActual!==''?fmtN(x.lecturaActual):'—')+'</td><td>'+esc(prox)+(x.estimado?' *':'')+'</td>'+
+        '<td><span class="est '+esc(x.estado.split(' ')[0])+'">'+esc(x.estado)+'</span></td><td style="white-space:nowrap">'+(x.ot?esc(x.ot.numero)+'<div class="dato" style="color:'+(x.ot.asignado?'var(--gris)':'var(--ambar)')+'">'+esc(x.ot.asignado||'sin asignar')+'</div>':'')+'</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="vacio">Sin resultados.</td></tr>')+'</table>';
+}
+function tKits(){
+  var cargar = P.adm ? Promise.resolve(P.adm) : llamar('adminPlan', S.token);
+  cargar.then(function(d){
+    P.adm = d;
+    var planes = []; d.servicios.forEach(function(s){ if (planes.indexOf(s.plan)<0) planes.push(s.plan); });
+    if (!P.plan) P.plan = planes[0];
+    var ss = d.servicios.filter(function(s){ return s.plan===P.plan; });
+    if (!ss.some(function(s){ return s.id===P.serv; })) P.serv = (ss.filter(function(s){ return s.calendario && d.kits.some(function(k){ return k.id===s.id; }); })[0] || ss[0] || {}).id;
+    var kit = d.kits.filter(function(k){ return k.id===P.serv; });
+    var sv = ss.filter(function(s){ return s.id===P.serv; })[0] || {};
+    $('tbp').innerHTML = '<div class="barra"><div><label for="kpl">Plan</label><select id="kpl" onchange="P.plan=this.value;P.serv=\'\';tKits()">'+opcionesDe(planes,P.plan)+'</select></div>'+
+      '<span class="dato" style="color:var(--gris)">Intervalos, tope por tiempo y si aparece en el calendario. El kit es lo que se precarga en la OT del service.</span></div>'+
+      '<div class="paneles" style="grid-template-columns:minmax(0,1fr)"><div class="panel"><h4>Services del plan <span class="sub">· '+ss.length+'</span></h4><div class="scroll" style="max-height:46vh"><table class="tabla"><tr><th>Service</th><th class="num">Cada</th><th class="num">Tope (días)</th><th>Calend.</th><th>Activo</th><th></th></tr>'+
+      ss.map(function(s){ var k = s.id.replace(/[^A-Za-z0-9]/g,'_');
+        return '<tr'+(s.id===P.serv?' style="background:#F5F8FB"':'')+'><td style="min-width:170px"><a href="javascript:void 0" onclick="P.serv=\''+esc(s.id)+'\';tKits()">'+esc(s.nombre)+'</a><div class="dato" style="color:var(--gris)">'+s.tareas+' tareas · '+s.equipos+' equipos</div></td>'+
+          '<td class="num" style="white-space:nowrap"><input id="sc'+k+'" value="'+esc(s.cada)+'" style="width:84px;padding:8px" inputmode="decimal"> '+esc(s.unidad)+'</td><td class="num"><input id="st'+k+'" value="'+esc(s.tope||'')+'" style="width:64px;padding:8px" inputmode="numeric"></td>'+
+          '<td><input type="checkbox" id="sk'+k+'" style="width:22px;height:22px" '+(s.calendario?'checked':'')+'></td><td><input type="checkbox" id="sa'+k+'" style="width:22px;height:22px" '+(s.activo?'checked':'')+'></td>'+
+          '<td><button class="prim chico" onclick="guardarServ(\''+esc(s.id)+'\')">Guardar</button></td></tr>'; }).join('')+'</table></div></div>'+
+      '<div class="panel"><h4>Kit: '+esc(sv.nombre||'')+' <span class="sub">· '+kit.length+' ítems · '+esc(P.serv||'')+'</span></h4><div class="scroll" style="max-height:62vh"><table class="tabla"><tr><th>Código NetSuite</th><th>Descripción</th><th class="num">Cant.</th><th>Unidad</th><th>Categoría</th><th>Solo equipo</th><th></th></tr>'+
+      kit.map(function(x){ var f = x.fila;
+        return '<tr><td><input id="kc'+f+'" value="'+esc(x.codigo)+'" style="width:110px"></td><td><input id="kd'+f+'" value="'+esc(x.descripcion)+'" style="min-width:220px"></td>'+
+          '<td class="num"><input id="kq'+f+'" value="'+esc(x.cantidad)+'" style="width:64px" inputmode="decimal"></td><td><select id="ku'+f+'">'+opcionesDe(UNIDADES,x.unidad)+'</select></td>'+
+          '<td><select id="kt'+f+'">'+opcionesDe(d.categorias,x.categoria)+'</select></td><td><input id="ke'+f+'" value="'+esc(x.equipo)+'" style="width:90px" placeholder="Todos"></td>'+
+          '<td style="white-space:nowrap"><button class="prim chico" onclick="guardarKit('+f+')">Guardar</button> <button class="quitar" onclick="guardarKit('+f+',true)">Quitar</button></td></tr>'; }).join('')+
+      '<tr><td><input id="kcN" style="width:110px" placeholder="Código"></td><td><input id="kdN" style="min-width:220px" placeholder="Nuevo ítem del kit"></td><td class="num"><input id="kqN" style="width:64px" value="1"></td>'+
+      '<td><select id="kuN">'+opcionesDe(UNIDADES,'Unidad')+'</select></td><td><select id="ktN">'+opcionesDe(d.categorias,'Repuesto')+'</select></td><td><input id="keN" style="width:90px" placeholder="Todos"></td><td><button class="prim chico" onclick="guardarKit(0)">Agregar</button></td></tr>'+
+      '</table></div><div class="dato" style="color:var(--gris);margin-top:6px">"Solo equipo": si un equipo usa otro filtro o aceite, cargá sus ítems con su código; para ese equipo se usan esos en lugar de los generales.</div></div></div>';
+  });
+}
+function guardarServ(id){
+  var k = id.replace(/[^A-Za-z0-9]/g,'_');
+  llamar('adminGuardarServicio', S.token, { id:id, cada:$('sc'+k).value, tope:$('st'+k).value, calendario:$('sk'+k).checked, activo:$('sa'+k).checked })
+    .then(function(t){ aviso(t); P.adm=null; P.items=null; tKits(); });
+}
+function guardarKit(f, borrar){
+  var s = f ? String(f) : 'N';
+  var k = { fila:f||null, id:P.serv, codigo:$('kc'+s).value, descripcion:$('kd'+s).value, cantidad:$('kq'+s).value, unidad:$('ku'+s).value, categoria:$('kt'+s).value, equipo:$('ke'+s).value.trim(), borrar:!!borrar };
+  if (borrar && guardarKit.ok !== f){ guardarKit.ok = f; aviso('Tocá "Quitar" otra vez para confirmar.'); setTimeout(function(){ guardarKit.ok=null; },6000); return; }
+  guardarKit.ok = null;
+  llamar('adminGuardarKit', S.token, k).then(function(t){ aviso(t); P.adm=null; tKits(); });
+}
+
+/* ---------- Tablero: Combustible y consumos ---------- */
+var C2 = { tipo:'semana', ref:'', d:null };
+function tConsumos(){
+  if (!C2.ref) C2.ref = C2.tipo==='mes' ? ahora().slice(0,7) : ahora().slice(0,10);
+  var cargar = C2.d ? Promise.resolve(C2.d) : llamar('consumos', S.token, C2.tipo, C2.ref);
+  cargar.then(function(d){
+    C2.d = d;
+    var p = function(tit, sub, cuerpo){ return '<div class="panel"><h4>'+tit+(sub?' <span class="sub">· '+sub+'</span>':'')+'</h4>'+cuerpo+'</div>'; };
+    var tabla = function(cab, filas, vacio){ return filas.length ? '<div style="max-height:360px;overflow:auto"><table class="tabla"><tr>'+cab.map(function(c){ return '<th'+(/^(Litros|Cant|Valor|Rend)/.test(c)?' class="num"':'')+'>'+c+'</th>'; }).join('')+'</tr>'+filas.join('')+'</table></div>' : '<div class="vacio" style="padding:10px">'+vacio+'</div>'; };
+    var max = Math.max.apply(null, d.serie.map(function(x){ return x.litros; })) || 1;
+    var serie = '<table class="tabla"><tr><th>'+(d.tipo==='mes'?'Mes':'Semana')+'</th><th>Litros</th><th class="num">Neumáticos</th><th class="num">Consumos</th></tr>'+d.serie.map(function(x){
+      return '<tr><td>'+esc(x.etiqueta)+'</td><td><div style="display:flex;align-items:center;gap:8px"><div style="background:#E6F0F8;border-radius:4px;height:10px;width:120px;flex:none"><div style="background:var(--azul);height:10px;border-radius:4px;width:'+Math.max(1,x.litros/max*100)+'%"></div></div><span>'+fmtN(x.litros)+'</span></div></td><td class="num">'+fmtN(x.neumaticos)+'</td><td class="num">'+x.consumos+'</td></tr>'; }).join('')+'</table>';
+    $('tb').innerHTML = '<div class="barra"><div class="subtabs" style="margin:0"><button class="'+(C2.tipo==='semana'?'act':'')+'" onclick="C2.tipo=\'semana\';C2.ref=\'\';C2.d=null;tConsumos()">Por semana</button><button class="'+(C2.tipo==='mes'?'act':'')+'" onclick="C2.tipo=\'mes\';C2.ref=\'\';C2.d=null;tConsumos()">Por mes</button></div>'+
+      '<div><label for="cref">'+(C2.tipo==='mes'?'Mes':'Un día de la semana')+'</label><input id="cref" type="'+(C2.tipo==='mes'?'month':'date')+'" value="'+esc(C2.ref)+'" onchange="C2.ref=this.value;C2.d=null;tConsumos()"></div>'+
+      '<button class="sec chico" onclick="C2.d=null;tConsumos()">Actualizar</button><b>'+esc(d.etiqueta)+'</b></div>'+
+      '<div class="kpis"><div class="kpi"><div class="v">'+fmtN(d.litros)+'</div><div class="t">Litros de combustible ('+d.cargas+' cargas)</div></div>'+
+      '<div class="kpi"><div class="v">'+fmtN(d.neumaticos)+'</div><div class="t">Neumáticos</div></div>'+
+      '<div class="kpi"><div class="v">'+d.registros+'</div><div class="t">Registros de consumibles y repuestos</div></div></div>'+
+      '<div class="paneles">'+
+      p('Litros por equipo','',barras(d.litrosEquipo,'L','Sin cargas en el período.'))+
+      p('Rendimiento promedio','entre cargas',tabla(['Equipo','Rendimiento'], d.rendimiento.map(function(x){ return '<tr><td>'+esc(x.nombre)+'</td><td>'+fmtN(x.valor)+' '+esc(x.unidad)+'</td></tr>'; }),'Hace falta más de una carga con lectura por equipo.'))+
+      p('Neumáticos','',tabla(['Fecha','Equipo','Neumático','Cant.','Posición','Motivo','Origen'], d.neumaticosLista.map(function(x){ return '<tr><td style="white-space:nowrap">'+esc(x.fecha)+'</td><td><b>'+esc(x.codigo)+'</b></td><td>'+esc(x.descripcion)+'</td><td class="num">'+fmtN(x.cantidad)+'</td><td>'+esc(x.posicion)+'</td><td>'+esc(x.motivo)+'</td><td>'+esc(x.origen)+'</td></tr>'; }),'Sin neumáticos en el período.'))+
+      p('Consumibles, lubricantes, filtros y repuestos','',tabla(['Ítem','Cantidad'], d.consumibles.map(function(x){ return '<tr><td>'+esc(x.nombre)+'</td><td class="num">'+fmtN(x.valor)+'</td></tr>'; }),'Sin consumos en el período.'))+
+      p('Evolución',d.tipo==='mes'?'últimos 6 meses':'últimas 8 semanas',serie)+
+      '</div><h3>Cargas de combustible</h3><div class="scroll">'+
+      '<table class="tabla"><tr><th>N°</th><th>Fecha</th><th>Equipo</th><th>Cargó</th><th class="num">Litros</th><th class="num">Lectura</th><th>Rendimiento</th><th>Lugar</th><th>Fotos</th></tr>'+
+      (d.cargasLista.map(function(c){ return '<tr><td><b>'+esc(c.numero)+'</b></td><td style="white-space:nowrap">'+esc(c.fecha)+'</td><td><b>'+esc(c.codigo)+'</b> '+esc(c.equipo)+'</td><td>'+esc(c.cargo)+'</td><td class="num">'+fmtN(c.litros)+'</td><td class="num">'+esc(c.lectura)+'</td><td>'+esc(c.rendimiento.replace('.',','))+'</td><td>'+esc(c.lugar)+'</td>'+
+        '<td style="white-space:nowrap">'+(c.foto1?linkFoto(c.foto1,'Ticket'):'')+(c.foto2?' · '+linkFoto(c.foto2,'Tablero'):'')+'</td></tr>'; }).join('') || '<tr><td colspan="9" class="vacio">Sin cargas en el período.</td></tr>')+'</table></div>';
+  });
+}
+
+/* ---------- Tablero: Avisos por mail ---------- */
+function tAvisos(){
+  llamar('adminAvisos', S.token).then(function(d){
+    T.av = d;
+    var p = d.params, v = function(k){ return p[k] ? p[k].valor : ''; };
+    var sino = function(k){ return '<select id="pa_'+k+'">'+opcionesDe(['Sí','No'], v(k)||'Sí')+'</select>'; };
+    var fila = function(k, ctrl){ return '<tr><td style="min-width:240px">'+ctrl+'</td><td class="dato" style="color:var(--gris)">'+esc(p[k]?p[k].desc:'')+'</td></tr>'; };
+    $('tb').innerHTML = '<div class="paneles" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">'+
+      '<div class="panel"><h4>Qué se manda y cuándo</h4>'+
+      '<div class="dato" style="margin-bottom:8px"><b>Preventivo:</b> una semana antes de cada service llega el aviso de los mantenimientos que vienen; el día del vencimiento el sistema abre la OT con el kit y avisa a los Administradores para que la asignen. Todos los días a la hora elegida llega además un mail con: <b>services vencidos y próximos</b>, <b>OT preventivas sin asignar</b>, <b>equipos detenidos</b> y <b>checklists faltantes</b> del día laboral anterior. Los lunes suma el resumen semanal de combustible, neumáticos y consumibles, y el día 1 el mensual. Cuando un checklist deja un equipo fuera de servicio, llega un aviso en el momento.</div>'+
+      '<table class="tabla">'+
+      fila('AVISOS_ACTIVOS','<label>Avisos activos</label>'+sino('AVISOS_ACTIVOS'))+
+      fila('AVISOS_HORA','<label>Hora del aviso diario</label><input id="pa_AVISOS_HORA" type="number" min="0" max="23" value="'+esc(v('AVISOS_HORA'))+'">')+
+      fila('AVISO_INMEDIATO_DETENIDO','<label>Aviso inmediato de equipo detenido</label>'+sino('AVISO_INMEDIATO_DETENIDO'))+
+      fila('OT_PREVENTIVA_AUTO','<label>Abrir OT preventiva automática</label>'+sino('OT_PREVENTIVA_AUTO'))+
+      fila('AVISO_DIAS_ANTES','<label>Días de anticipación</label><input id="pa_AVISO_DIAS_ANTES" type="number" min="0" value="'+esc(v('AVISO_DIAS_ANTES'))+'">')+
+      fila('AVISO_PCT_ANTES','<label>% de anticipación (km / horas)</label><input id="pa_AVISO_PCT_ANTES" type="number" min="0" max="50" value="'+esc(v('AVISO_PCT_ANTES'))+'">')+
+      fila('DIAS_LABORALES','<label>Días con checklist</label><input id="pa_DIAS_LABORALES" value="'+esc(v('DIAS_LABORALES'))+'">')+
+      fila('PLAN_INICIO','<label>Inicio del plan (dd/mm/aaaa)</label><input id="pa_PLAN_INICIO" value="'+esc(v('PLAN_INICIO'))+'">')+
+      fila('WHATSAPP_ACTIVO','<label>Avisos por WhatsApp</label>'+sino('WHATSAPP_ACTIVO'))+
+      fila('CARPETA_FOTOS_COMBUSTIBLE','<label>Carpeta de fotos de combustible</label><input id="pa_CARPETA_FOTOS_COMBUSTIBLE" value="'+esc(v('CARPETA_FOTOS_COMBUSTIBLE'))+'">')+
+      '</table></div>'+
+      '<div class="panel"><h4>Quiénes reciben los avisos</h4><div class="dato" style="color:var(--gris);margin-bottom:6px">Dejá vacío para que no reciba. Se pueden poner dos mails separados por coma.</div><table class="tabla"><tr><th>Persona</th><th>Rol</th><th>Mail</th></tr>'+
+      d.usuarios.map(function(u){ return '<tr><td>'+esc(u.nombre)+'</td><td>'+esc(u.rol==='Supervisor'?'Pañolero':u.rol)+'</td><td><input id="um_'+u.fila+'" type="email" value="'+esc(u.mail)+'" placeholder="nombre@ejemplo.com" style="min-width:220px"></td></tr>'; }).join('')+'</table>'+
+      '<div class="dato" style="margin-top:10px">Aviso diario programado: <b style="color:'+(d.disparador?'var(--verde)':'var(--rojo)')+'">'+(d.disparador?'Sí':'No')+'</b> · Mails disponibles hoy: '+esc(d.cuota)+'</div>'+
+      '<div class="acciones" style="grid-template-columns:1fr 1fr"><button class="prim" onclick="guardarAvisos()">Guardar</button><button class="sec" onclick="vistaAviso()">Vista previa del mail de hoy</button>'+
+      '<button class="sec" onclick="pruebaAviso()">Enviar mail de prueba</button><button class="sec" onclick="guardarAvisos(true)">Reprogramar aviso diario</button></div></div></div>'+
+      '<div class="panel" style="margin-top:14px"><h4>Avisos por WhatsApp <span class="sub">· CallMeBot, gratis, un número por persona</span></h4>'+
+      '<div class="dato" style="margin-bottom:8px">Llegan por WhatsApp: <b>OT preventiva para asignar</b> y <b>services de la próxima semana</b> (a Administradores), <b>equipo fuera de servicio</b> (a Administradores) y <b>OT asignada</b> (al mecánico asignado). '+
+      'Para activar un número, esa persona agenda en su celular el contacto <b>+34 644 66 32 62</b> y le manda por WhatsApp el mensaje <b>I allow callmebot to send me messages</b>. La respuesta trae su API key: se carga acá junto con su número (formato +5492611234567).</div>'+
+      '<table class="tabla"><tr><th>Persona</th><th>Rol</th><th>WhatsApp</th><th>API key</th><th>Activo</th></tr>'+
+      d.usuarios.map(function(u){ return '<tr><td>'+esc(u.nombre)+'</td><td>'+esc(u.rol==='Supervisor'?'Pañolero':u.rol)+'</td><td><input id="wn_'+u.fila+'" value="'+esc(u.wa)+'" placeholder="+5492611234567" style="min-width:150px"></td>'+
+        '<td><input id="wk_'+u.fila+'" value="'+esc(u.apikey)+'" placeholder="123456" style="min-width:90px"></td><td><input type="checkbox" id="wa_'+u.fila+'" style="width:22px;height:22px" '+(u.waActivo?'checked':'')+'></td></tr>'; }).join('')+'</table>'+
+      '<div class="dato" style="color:var(--gris);margin-top:6px">CallMeBot no manda a grupos de WhatsApp. Para un grupo hace falta un servicio pago (por ejemplo TextMeBot o Whapi.Cloud).</div>'+
+      '<div class="acciones" style="grid-template-columns:1fr 1fr"><button class="prim" onclick="guardarAvisos()">Guardar</button><button class="sec" onclick="pruebaWA()">Enviar WhatsApp de prueba</button></div></div>'+
+      '<h3>Últimos envíos</h3><div class="scroll"><table class="tabla"><tr><th>Fecha</th><th>Tipo</th><th>Asunto</th><th>Destinatarios</th><th>Resultado</th></tr>'+
+      (d.log.map(function(l){ return '<tr><td style="white-space:nowrap">'+esc(l.fecha)+'</td><td>'+esc(l.tipo)+'</td><td>'+esc(l.asunto)+'</td><td>'+esc(l.para)+'</td><td>'+esc(l.resultado)+'</td></tr>'; }).join('') || '<tr><td colspan="5" class="vacio">Todavía no se mandó ningún aviso.</td></tr>')+'</table></div>';
+  });
+}
+function guardarAvisos(reinstalar){
+  var params = {};
+  Object.keys(T.av.params).forEach(function(k){ if ($('pa_'+k)) params[k] = $('pa_'+k).value; });
+  var mails = T.av.usuarios.map(function(u){ return { fila:u.fila, id:u.id, mail:$('um_'+u.fila).value }; });
+  var wa = T.av.usuarios.map(function(u){ return { id:u.id, numero:$('wn_'+u.fila).value, apikey:$('wk_'+u.fila).value, activo:$('wa_'+u.fila).checked }; });
+  llamar('adminGuardarAvisos', S.token, { params:params, mails:mails, wa:wa, reinstalar:!!reinstalar }).then(function(t){ aviso(t); tAvisos(); });
+}
+function vistaAviso(){
+  llamar('adminVistaAviso', S.token).then(function(d){
+    modal('<div class="dato" style="margin-bottom:8px">Para: <b>'+(d.para.length?esc(d.para.join(', ')):'nadie todavía (cargá los mails)')+'</b></div><div style="border:1px solid #E2E6EA;border-radius:8px;max-height:65vh;overflow:auto">'+d.html+'</div>'+
+      '<div class="acciones"><button class="sec" onclick="cerrarModal()">Cerrar ventana</button></div>');
+  });
+}
+function pruebaWA(){ llamar('adminProbarWhatsApp', S.token).then(function(t){ aviso(t); tAvisos(); }).catch(function(){ tAvisos(); }); }
+function pruebaAviso(){ llamar('adminEnviarPrueba', S.token).then(function(t){ aviso(t); tAvisos(); }).catch(function(){ tAvisos(); }); }
+
+
+/* ---------- Fotos: se achican antes de subir ---------- */
+/* ---------- Tablero: Pedidos ---------- */
+function tPedidos(){
+  var cargar = T.ped ? Promise.resolve(T.ped) : llamar('adminPedidos', S.token);
+  cargar.then(function(l){
+    T.ped = l; T.pf = T.pf || 'Pendiente';
+    var vis = l.filter(function(p){ return T.pf==='todos' || p.estado===T.pf; });
+    $('tb').innerHTML = '<div class="barra"><div><label for="pdfi">Mostrar</label><select id="pdfi" onchange="T.pf=this.value;tPedidos()">'+
+      [['Pendiente','Pendientes de asignar'],['Asignado','Asignados'],['Resuelto','Resueltos'],['Rechazado','Rechazados'],['todos','Todos']].map(function(x){ return '<option value="'+x[0]+'"'+(T.pf===x[0]?' selected':'')+'>'+x[1]+' ('+(x[0]==='todos'?l.length:l.filter(function(p){ return p.estado===x[0]; }).length)+')</option>'; }).join('')+
+      '</select></div><button class="sec chico" onclick="T.ped=null;tPedidos()">Actualizar</button></div>'+
+      '<div class="scroll"><table class="tabla"><tr><th>Pedido</th><th>Fecha</th><th>Pidió</th><th>Lugar</th><th>Qué pasa</th><th>Estado</th><th>Asignado</th><th>OT</th></tr>'+
+      (vis.length ? vis.map(function(p){
+        return '<tr style="cursor:pointer" onclick="verPedido(\''+esc(p.numero)+'\')"><td><b>'+esc(p.numero)+'</b>'+(p.urgente?' <span class="chip det">URGENTE</span>':'')+'</td><td>'+esc(p.fecha)+'</td><td>'+esc(p.solicitante)+'</td><td>'+esc(p.lugar)+'</td><td>'+esc(p.descripcion).slice(0,80)+'</td>'+
+          '<td><span class="est '+esc(p.estado)+'">'+esc(p.estado)+'</span></td><td>'+esc(p.asignado)+(p.programada?'<br><small>'+esc(p.prioridad)+' · '+esc(p.programada)+'</small>':'')+'</td><td>'+esc(p.ot)+'</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="vacio">No hay pedidos.</td></tr>')+'</table></div>';
+  });
+}
+function verPedido(n){
+  var p = T.ped.filter(function(x){ return x.numero===n; })[0]; if (!p) return;
+  var hoy = ahora().slice(0,10);
+  modal('<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">'+esc(p.numero)+' · '+esc(p.lugar)+'</h2><span class="est '+esc(p.estado)+'">'+esc(p.estado)+'</span></div>'+
+    '<div class="dato" style="margin-top:8px">Pidió <b>'+esc(p.solicitante)+'</b> el '+esc(p.fecha)+(p.urgente?' · <b style="color:var(--rojo)">URGENTE</b>':'')+'</div>'+
+    '<h3>Qué pasa</h3><div class="dato" style="white-space:pre-wrap">'+esc(p.descripcion)+'</div>'+(p.foto?'<div class="dato">'+linkFoto(p.foto,'📷 Ver foto')+'</div>':'')+
+    (p.estado==='Pendiente' ? '<h3>Asignar</h3><div class="grid2">'+
+      '<div><label for="paas">Lo resuelve</label><select id="paas"><option value="">Elegí</option>'+S.tecnicos.map(function(t){ return '<option value="'+esc(t.nombre)+'">'+esc(tecLbl(t))+'</option>'; }).join('')+'</select></div>'+
+      '<div><label for="papr">Prioridad</label><select id="papr"><option value="">Elegí</option><option>Alta</option><option>Media</option><option>Baja</option></select></div>'+
+      '<div><label for="pafe">Fecha de la tarea</label><input id="pafe" type="date" value="'+hoy+'"></div>'+
+      '<div><label for="pano">Nota para el solicitante (opcional)</label><input id="pano"></div></div>'+
+      '<div class="acciones"><button class="prim" onclick="asignarPedido(\''+esc(p.numero)+'\')">Asignar y avisar</button><button class="sec" onclick="cerrarModal()">Cerrar ventana</button></div>'+
+      '<label for="parz">Rechazar (motivo)</label><div style="display:flex;gap:8px"><input id="parz" placeholder="Ej.: no corresponde a Mantenimiento"><button class="sec chico" style="color:var(--rojo);border-color:var(--rojo)" onclick="rechazarPedido(\''+esc(p.numero)+'\')">Rechazar</button></div>'
+    : '<div class="dato">'+(p.asignado?'Asignado a <b>'+esc(p.asignado)+'</b> · Prioridad '+esc(p.prioridad)+' · Para el '+esc(p.programada)+' · '+esc(p.ot):'')+(p.respuesta?'<br>'+esc(p.respuesta):'')+'</div>'+
+      '<div class="acciones">'+(p.ot?'<button class="sec" onclick="cerrarModal();T.tab=\'ot\';verOT(\''+esc(p.ot)+'\')">Ver la '+esc(p.ot)+'</button>':'')+'<button class="sec" onclick="cerrarModal()">Cerrar ventana</button></div>'));
+}
+function asignarPedido(n){
+  var d = { asignado:$('paas').value, prioridad:$('papr').value, fecha:$('pafe').value, nota:$('pano').value };
+  if (!d.asignado || !d.prioridad || !d.fecha){ aviso('Elegí quién lo resuelve, la prioridad y la fecha.','err'); return; }
+  var p = (T.ped||[]).filter(function(x){ return x.numero===n; })[0] || {};
+  llamar('adminAsignarPedido', S.token, n, d).then(function(t){
+    aviso(t); cerrarModal(); T.ped=null; T.ots=null;
+    var m = /\((OT-\d+)\)/.exec(t), fe = d.fecha.split('-').reverse().join('/'), lista = [];
+    if (m) lista.push({ label:'📲 Avisar a '+d.asignado.split(' ')[0]+' (mecánico)', texto:'Mantenimiento CDS: '+d.asignado.split(' ')[0]+', te asignaron la '+m[1]+' (pedido '+n+(p.lugar?' · '+p.lugar:'')+', prioridad '+d.prioridad+', para el '+fe+'). Abrila: '+URL_APP+'?ot='+m[1] });
+    if (p.solicitante) lista.push({ label:'📲 Avisar a '+p.solicitante+' (pidió)', texto:txtSolicitante(p.solicitante, 'Tu pedido '+n+(p.lugar?' ('+p.lugar+')':'')+' fue asignado. Lo resuelve '+d.asignado+', prioridad '+d.prioridad+', programado para el '+fe+(m?' ('+m[1]+')':'')+'.'+(d.nota?' Nota: '+d.nota:'')) });
+    if (lista.length) ofrecerWAvarios(lista, tPedidos); else tPedidos();
+  });
+}
+function rechazarPedido(n){
+  if (!$('parz').value.trim()){ aviso('Indicá el motivo.','err'); return; }
+  var p = (T.ped||[]).filter(function(x){ return x.numero===n; })[0] || {}, mot = $('parz').value.trim();
+  llamar('adminRechazarPedido', S.token, n, mot).then(function(t){
+    aviso(t); cerrarModal(); T.ped=null;
+    if (p.solicitante) ofrecerWAvarios([{ label:'📲 Avisar a '+p.solicitante+' (pidió)', texto:txtSolicitante(p.solicitante, 'Tu pedido '+n+(p.lugar?' ('+p.lugar+')':'')+' no se va a hacer. Motivo: '+mot+'.') }], tPedidos);
+    else tPedidos();
+  });
+}
+
+/* ---------- Tablero: planificación de medio día ---------- */
+function tMedioDia(){
+  T.mdf = T.mdf || ahora().slice(0,10);
+  llamar('adminMedioDia', S.token, T.mdf).then(function(d){
+    T.md = d;
+    var plan = d.equipos.filter(function(e){ return e.plan; }).length, hechos = d.equipos.filter(function(e){ return e.plan && e.plan.estado==='Hecho'; }).length;
+    var grupos = {}; d.equipos.forEach(function(e){ (grupos[e.tipo||'Otros']=grupos[e.tipo||'Otros']||[]).push(e); });
+    $('tbc').innerHTML = '<div class="barra"><div><label for="mdfe">Fecha</label><input id="mdfe" type="date" value="'+esc(d.fecha)+'" onchange="T.mdf=this.value;tMedioDia()"></div>'+
+      '<div class="dato" style="align-self:end">'+plan+' bienes planificados · '+hechos+' hechos</div></div>'+
+      '<div class="dato" style="color:var(--gris)">Marcá los bienes que tienen que venir al medio día. A Mantenimiento le aparecen en la app ese día, en "Checklist de medio día".</div>'+
+      Object.keys(grupos).sort().map(function(g){
+        return '<h3>'+esc(g)+'</h3><div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">'+grupos[g].map(function(e){
+          var hecho = e.plan && e.plan.estado==='Hecho';
+          return '<label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:400"><input type="checkbox" class="mdck" value="'+esc(e.codigo)+'" style="width:auto"'+(e.plan?' checked':'')+(hecho?' disabled':'')+'> '+
+            '<span><b>'+esc(e.codigo)+'</b> · '+esc(e.nombre)+(hecho?' <span class="est Hecho">Hecho · '+esc(e.plan.realizo)+'</span>':'')+'</span></label>';
+        }).join('')+'</div>';
+      }).join('')+
+      '<div class="acciones"><button class="prim" onclick="guardarMedioDia()">Guardar planificación</button></div>';
+  });
+}
+function guardarMedioDia(){
+  var cods = Array.prototype.slice.call(document.querySelectorAll('.mdck')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+  llamar('adminGuardarMedioDia', S.token, T.mdf, cods).then(function(t){ aviso(t); tMedioDia(); });
+}
+
+function leerFoto(id){
+  return new Promise(function(ok){
+    var f = $(id) && $(id).files && $(id).files[0];
+    if (!f) return ok('');
+    var lector = new FileReader();
+    lector.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var max = 1280, w = img.width, h = img.height, k = Math.min(1, max/Math.max(w,h));
+        var c = document.createElement('canvas'); c.width = Math.round(w*k); c.height = Math.round(h*k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = function(){ ok(''); };
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(f);
+  });
+}
+
+// Si se entra escaneando el QR del equipo (?eq=CODIGO), después de ingresar abre su checklist
+try { google.script.url.getLocation(function(l){ var p = (l && l.parameter) || {}; if (p.eq) S.qr = p.eq; if (p.ot) S.qrOT = p.ot; }); } catch(e){}
+arrancar();
+</script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
+</body>
+</html>
